@@ -40,7 +40,7 @@ rep('Kopier alle dataene dine, for eksempel for å flytte dem til fullskjerm-app
 rep('<textarea id="expBox" hidden readonly aria-label="Dataene dine som tekst"></textarea>',
     '''<textarea id="expBox" hidden readonly aria-label="Dataene dine som tekst"></textarea>
     <div id="impWrap" hidden><textarea id="impBox" placeholder="Lim inn dataene fra «Kopier alle data» i Claude-appen" aria-label="Data som skal importeres"></textarea>
-    <div class="drow" style="margin-top:8px"><button class="vbtn" id="impGo">Importer nå</button><span class="imp" id="impMsg"></span></div></div>''')
+    <div class="drow" style="margin-top:8px"><button class="vbtn" id="impGo">Importer nå</button><label class="vbtn ghost" style="display:inline-flex;align-items:center;cursor:pointer">Velg fil<input type="file" id="impFile" accept=".json,.txt,application/json,text/plain" hidden></label><span class="imp" id="impMsg"></span></div></div>''')
 rep('Lim dem inn under «Importer» i fullskjerm-appen.', 'Lagre dem et trygt sted som backup.')
 
 # --- sign-in screen ---
@@ -134,6 +134,7 @@ function sbCollection(sb,uid){
     const {data,error}=await sb.auth.signUp({email:$("lgMail").value.trim(),password:$("lgPw").value});
     $("lgErr").textContent=error?msg(error):data.session?"":"Sjekk e-posten din for å bekrefte brukeren, og logg så inn."});
   $("outBtn").addEventListener("click",()=>sb.auth.signOut());
+  $("impFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;$("impBox").value=await f.text();$("impGo").click()});
   $("impBtn").addEventListener("click",()=>{$("impWrap").hidden=!$("impWrap").hidden;if(!$("impWrap").hidden)$("impBox").focus()});
   $("impGo").addEventListener("click",async()=>{
     let j;try{j=JSON.parse($("impBox").value)}catch(e){$("impMsg").textContent="Teksten er ikke gyldige data. Kopier på nytt fra Claude-appen.";return}
