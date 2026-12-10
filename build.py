@@ -113,7 +113,7 @@ function sbCollection(sb,uid){
   HUB.sb=sb;
   const start=session=>{
     if(HUB.started)return;HUB.started=true;$("login").hidden=true;
-    const uid=session.user.id;$("whoEmail").textContent=session.user.email||"";
+    const uid=session.user.id;$("whoEmail").textContent=session.user.email||"";HUB.uid=uid;setTimeout(()=>HUB.onUser&&HUB.onUser(),0);
     HUB.col=sbCollection(sb,uid);HUB.mode="db";let first=true;
     const slow=setTimeout(()=>{if(first){HUB.onSlow&&HUB.onSlow()}},10000);
     const fb=setTimeout(()=>{if(first)for(const f of HUB.subs.slice(1))try{f(null,true)}catch(e){}},10000);
@@ -138,7 +138,7 @@ function sbCollection(sb,uid){
   $("impBtn").addEventListener("click",()=>{$("impWrap").hidden=!$("impWrap").hidden;if(!$("impWrap").hidden)$("impBox").focus()});
   $("impGo").addEventListener("click",async()=>{
     let j;try{j=JSON.parse($("impBox").value)}catch(e){$("impMsg").textContent="Teksten er ikke gyldige data. Kopier på nytt fra Claude-appen.";return}
-    const docs=(j&&Array.isArray(j.docs)?j.docs:[]).filter(d=>d&&typeof d.id==="string"&&/^(w\d+|d-\d{4}-\d{2}-\d{2}|v-\d{4}-\d{2}-\d{2}|settings|vimport|kreatin|vmaal)$/.test(d.id)&&d.data&&typeof d.data==="object");
+    const docs=(j&&Array.isArray(j.docs)?j.docs:[]).filter(d=>d&&typeof d.id==="string"&&/^(w\d+|d-\d{4}-\d{2}-\d{2}|v-\d{4}-\d{2}-\d{2}|settings|vimport|kreatin|vmaal|program|foods)$/.test(d.id)&&d.data&&typeof d.data==="object");
     if(!docs.length){$("impMsg").textContent="Fant ingen data i teksten.";return}
     const {data:{session:s2}}=await sb.auth.getSession();if(!s2){$("impMsg").textContent="Du er ikke logget inn.";return}
     $("impMsg").textContent=`Importerer ${docs.length} dokumenter …`;
