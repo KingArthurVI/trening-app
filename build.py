@@ -31,7 +31,7 @@ rep('<title>Trening og kosthold</title>', '''<title>Trening og kosthold</title>
 s = re.sub(r'<meta name="claude:search"[^>]*>\n', '', s)
 
 # safe areas: notch at top, home bar at bottom
-rep('.nav .wrap{display:grid;', '.nav{padding-top:env(safe-area-inset-top,0px)}\n.nav .wrap{display:grid;')
+rep('.view[hidden]{display:none}', '.view[hidden]{display:none}\n.view{padding-top:env(safe-area-inset-top,0px)}')
 
 # --- data section: import + sign out ---
 rep('<!--PWA-DATA-->', '<button class="vbtn ghost" id="impBtn">Importer</button><button class="vbtn ghost" id="outBtn">Logg ut</button>')
@@ -137,7 +137,7 @@ function sbCollection(sb,uid){
   $("impBtn").addEventListener("click",()=>{$("impWrap").hidden=!$("impWrap").hidden;if(!$("impWrap").hidden)$("impBox").focus()});
   $("impGo").addEventListener("click",async()=>{
     let j;try{j=JSON.parse($("impBox").value)}catch(e){$("impMsg").textContent="Teksten er ikke gyldige data. Kopier på nytt fra Claude-appen.";return}
-    const docs=(j&&Array.isArray(j.docs)?j.docs:[]).filter(d=>d&&typeof d.id==="string"&&/^(w\d+|d-\d{4}-\d{2}-\d{2}|v-\d{4}-\d{2}-\d{2}|settings|vimport|kreatin)$/.test(d.id)&&d.data&&typeof d.data==="object");
+    const docs=(j&&Array.isArray(j.docs)?j.docs:[]).filter(d=>d&&typeof d.id==="string"&&/^(w\d+|d-\d{4}-\d{2}-\d{2}|v-\d{4}-\d{2}-\d{2}|settings|vimport|kreatin|vmaal)$/.test(d.id)&&d.data&&typeof d.data==="object");
     if(!docs.length){$("impMsg").textContent="Fant ingen data i teksten.";return}
     const {data:{session:s2}}=await sb.auth.getSession();if(!s2){$("impMsg").textContent="Du er ikke logget inn.";return}
     $("impMsg").textContent=`Importerer ${docs.length} dokumenter …`;

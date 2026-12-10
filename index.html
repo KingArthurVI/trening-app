@@ -21,27 +21,26 @@
    PICTURE each tab's working tool at the top: the session card, the protein dial, the weight curve
    COLOUR white or near-black ground; plate red/blue/yellow for sessions, tomato and yolk for protein, plate blue for weight
    TYPE Barlow Condensed 700 for names and numbers + Barlow for text
-   LAYOUT one calm column up to 680px, sticky tab bar on top; same on phone */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#f1f1f1);--mut:light-dark(#5b5b5b,#a8a8a8);--mute:var(--mut);--line:light-dark(#e2e2e0,#2d2d2d);--card:light-dark(#f5f5f3,#1c1c1c);--A:#d9302a;--B:#1f5fd1;--C:#f0bf00;--go:light-dark(#1f9d55,#3ccf78);--ok:light-dark(#1f8a4c,#4cc47f);--red:#e5482f;--yolk:#ffc23d;--wt:light-dark(#1f5fd1,#6c9cff)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+   LAYOUT one calm column up to 680px, tab bar at the bottom for the thumb; "Nattøkt": dark like a gym at night */
+:root{color-scheme:dark;--bg:#0E1014;--ink:#F2F3F5;--mut:#9AA0AB;--mute:var(--mut);--line:#2A2E37;--card:#171A21;--card2:#1E222B;--A:#E5483A;--B:#3D7BFF;--C:#FFC23D;--go:#3CCF78;--ok:#3CCF78;--red:#FF8A3D;--yolk:#FFC23D;--wt:#3D7BFF;--tab:84px}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-body.t-on{padding-bottom:96px}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(var(--tab) + env(safe-area-inset-bottom,0px) + 16px)}
+body.t-on{padding-bottom:calc(var(--tab) + 96px + env(safe-area-inset-bottom,0px))}
 .wrap{max-width:680px;margin:0 auto;padding:0 16px}
 h1,h2,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;letter-spacing:-.01em}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid color-mix(in srgb,var(--cur,var(--A)) 70%,transparent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.nav{position:sticky;top:0;z-index:4;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.nav{padding-top:env(safe-area-inset-top,0px)}
-.nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px 12px}
-.nav a{display:flex;align-items:center;justify-content:center;gap:6px;height:48px;border-radius:12px;text-decoration:none;color:var(--mut);font:700 19px "Barlow Condensed",sans-serif;white-space:nowrap}
-@media(max-width:380px){.nav a{font-size:17px;gap:4px}.nav a i{display:none}}
-.nav a i{width:10px;height:10px;border-radius:50%;background:var(--k)}
-.nav a[aria-current=page]{background:var(--card);color:var(--ink);box-shadow:inset 0 -3px 0 var(--k)}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:color-mix(in srgb,#12151A 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid #22262E;padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px 12px;height:var(--tab)}
+.nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:14px;text-decoration:none;color:#7C828D;font:600 12px Barlow,sans-serif}
+.nav a svg{width:24px;height:24px}
+.nav a[aria-current=page]{color:#fff}
+.nav a[aria-current=page] svg{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--k) 70%,transparent));color:var(--k)}
 .view[hidden]{display:none}
+.view{padding-top:env(safe-area-inset-top,0px)}
 .vt{font-size:clamp(30px,7vw,40px);line-height:1.05;margin:0}
 </style>
 </head>
@@ -73,31 +72,73 @@ button{cursor:pointer}
 </form>
 </div>
 <nav class="nav" aria-label="Faner"><div class="wrap">
-  <a href="#idag" data-v="H" style="--k:var(--ink)"><i></i>I dag</a>
-  <a href="#trening" data-v="T" style="--k:var(--A)"><i></i>Trening</a>
-  <a href="#protein" data-v="P" style="--k:var(--red)"><i></i>Protein</a>
-  <a href="#vekt" data-v="V" style="--k:var(--wt)"><i></i>Vekt</a>
+  <a href="#idag" data-v="H" style="--k:#F2F3F5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>I dag</a>
+  <a href="#trening" data-v="T" style="--k:var(--B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M6 8v8M18 8v8M3 10v4M21 10v4"/></svg>Trening</a>
+  <a href="#protein" data-v="P" style="--k:var(--red)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a8 8 0 1 0 8 8"/><path d="M12 7v5l3 2"/></svg>Protein</a>
+  <a href="#vekt" data-v="V" style="--k:var(--wt)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg>Vekt</a>
 </div></nav>
 
 <!-- ============ I DAG ============ -->
 <div class="view" id="H">
 <style>
-.hero{margin:14px 0 4px;padding:20px 18px;border-radius:22px;background:radial-gradient(120% 90% at 100% 0%,#2a2f3a 0%,#111317 60%);color:#f4f4f2;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;right:-40px;bottom:-40px;width:160px;height:160px;border-radius:50%;box-shadow:inset 0 0 0 14px rgba(255,255,255,.04),inset 0 0 0 30px rgba(255,255,255,.03);pointer-events:none}
-.hdate{margin:0;font-size:14px;color:#b9bcc4;text-transform:none}
-.hh{font-size:clamp(32px,9vw,44px);line-height:1.02;margin:2px 0 0}
-.hmsg{margin:6px 0 0;color:#d9dbe0;font-size:16px;max-width:34ch}
-.rings{display:flex;align-items:center;gap:18px}
-.rings svg{width:120px;height:120px;flex:none;transform:rotate(-90deg)}
-.rings svg circle{transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}
-.rleg{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px;color:#c9ccd3}
-.rleg li{display:flex;align-items:baseline;gap:8px}
-.rleg li::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c);flex:none;align-self:center}
-.rleg b{font:700 22px "Barlow Condensed",sans-serif;color:#fff}
-.hwin{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.12);padding-top:12px}
-.hwin[hidden]{display:none}
-.hwin b{font:700 34px/1 "Barlow Condensed",sans-serif;color:#6fe3a0}
-.hwin span{color:#c9ccd3;font-size:14px}
+.htop2{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:24px 0 0}
+.hdate{margin:0;font-size:14px;color:var(--mut)}
+.hh{font-size:clamp(32px,9vw,40px);line-height:1;margin:2px 0 0}
+.hmsg{margin:8px 0 0;color:#C9CDD4;font-size:15px}
+.flame{display:flex;align-items:center;gap:6px;background:#1E1A12;border:1px solid #4A3A14;border-radius:999px;padding:6px 12px;color:var(--C)}
+.flame svg{width:18px;height:18px}
+.flame b{font:700 20px/1 "Barlow Condensed",sans-serif}
+.flame.off{background:var(--card);border-color:var(--line);color:var(--mut)}
+.ringc{margin-top:16px;padding:18px;border-radius:24px;background:var(--card);display:flex;align-items:center;gap:18px}
+.ringc svg{width:132px;height:132px;flex:none;transform:rotate(-90deg)}
+.ringc svg circle{transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}
+.rleg{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.rleg b{display:block;font:700 26px/1 "Barlow Condensed",sans-serif}
+.rleg span{font-size:13px;color:var(--mut)}
+.cta{margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;text-decoration:none;color:#fff;border-radius:24px;background:var(--k);padding:18px 20px}
+.cta small{display:block;font-size:13px;opacity:.85}
+.cta b{display:block;font:700 36px/1.05 "Barlow Condensed",sans-serif}
+.cta span.d{font-size:14px;opacity:.92}
+.cta i{width:56px;height:56px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+.cta i svg{width:22px;height:22px;fill:var(--k)}
+.cta.dark{color:#141414}.cta.dark i{background:#141414}.cta.dark i svg{fill:var(--k)}
+.cta.done{background:#13261B;border:1.5px solid #2E8B57;color:var(--ink)}
+.cta.done i{background:var(--go)}.cta.done i svg{fill:#0E1014}
+.minis{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mini{background:var(--card);border-radius:20px;padding:14px;text-decoration:none;color:var(--ink)}
+.mini small{display:block;font-size:13px;color:var(--mut)}
+.mini b{display:block;font:700 30px/1.1 "Barlow Condensed",sans-serif}
+.mini b span{font-size:16px;color:var(--mut)}
+.mini em{font-style:normal;font-size:13px;font-weight:600}
+.hc{display:block;text-decoration:none;color:inherit;background:var(--card);border-radius:20px;padding:14px 16px;margin-top:12px}
+.hc-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.hc h3{font:700 22px/1.1 "Barlow Condensed",sans-serif;margin:0}
+.hc p{margin:6px 0 0;color:var(--mut);font-size:14px}
+.nextb{margin-top:12px;display:flex;align-items:center;gap:14px;background:var(--card);border-radius:20px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+.nextb svg{width:48px;height:48px;flex:none}
+.nextb b{display:block;font:700 18px "Barlow Condensed",sans-serif}
+.nextb span{font-size:14px;color:var(--mut)}
+.nextb[hidden]{display:none}
+.bmeter{height:6px;border-radius:9px;background:var(--line);margin-top:6px;overflow:hidden}.bmeter i{display:block;height:100%;border-radius:9px}
+.wsum{margin:28px 0 32px}
+.wsum h2{font-size:28px;margin:0 0 4px}
+.wsum p.s{margin:0 0 10px;color:var(--mut);font-size:14px}
+.wt{width:100%;border-collapse:collapse}
+.wt th,.wt td{padding:10px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.wt th{font-size:13px;color:var(--mut);font-weight:600}
+.wt td:first-child,.wt th:first-child{text-align:left;padding-left:0}
+.wt td b{font:700 22px "Barlow Condensed",sans-serif}
+.wt td.mt{color:var(--mut)}
+.krow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px}
+.kbtn{min-height:52px;padding:0 20px;border-radius:14px;border:2px solid var(--C);background:transparent;font:700 20px "Barlow Condensed",sans-serif}
+.kbtn[aria-pressed=true]{background:var(--go);border-color:var(--go);color:#0E1014}
+.kbtn[aria-pressed=true]::before{content:"✓ "}
+.kdots{display:flex;gap:6px}
+.kdots span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--mut)}
+.kdots i{width:18px;height:18px;border-radius:50%;background:var(--line)}
+.kdots i.on{background:var(--C)}
+.kdots span.now{color:var(--ink);font-weight:700}
+.ks{font-size:14px;font-weight:600;color:var(--mut);white-space:nowrap}
 .badges{margin:28px 0 0}
 .datas{margin:0 0 40px}
 .datas h2{font-size:28px;margin:0 0 2px}
@@ -115,57 +156,33 @@ button{cursor:pointer}
 .bd.lock{opacity:.55}
 .bd.lock svg{filter:grayscale(1)}
 .kbtn.just{animation:pop .35s cubic-bezier(.2,.9,.3,1.4)}
-.cards{display:flex;flex-direction:column;gap:12px;margin-top:12px}
-.hc{display:block;text-decoration:none;color:inherit;background:var(--card);border-radius:16px;padding:14px 16px;border-left:6px solid var(--k)}
-.hc-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
-.hc h3{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0}
-.hc .go{font-size:14px;font-weight:600;color:var(--mut);white-space:nowrap}
-.hc .go::after{content:" →"}
-.hc p{margin:6px 0 0;color:var(--mut);font-size:15px}
-.hc .bigl{font:700 40px/1 "Barlow Condensed",sans-serif;color:var(--ink);margin-top:8px;font-variant-numeric:tabular-nums}
-.hc .bigl small{font-size:.5em;font-weight:600;color:var(--mut)}
-.meter{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:10px}
-.meter i{display:block;height:100%;background:var(--red);border-radius:99px;transition:width .6s}
-.meter.hit i{background:var(--ok)}
-.done-b{display:inline-block;font-size:13px;font-weight:700;background:var(--go);color:#fff;border-radius:6px;padding:1px 8px;margin-left:6px}
-.krow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px}
-.kbtn{min-height:52px;padding:0 20px;border-radius:14px;border:2px solid var(--yolk);background:var(--bg);font:700 20px "Barlow Condensed",sans-serif;transition:background .15s}
-.kbtn[aria-pressed=true]{background:var(--go);border-color:var(--go);color:#fff}
-.kbtn[aria-pressed=true]::before{content:"✓ "}
-.kdots{display:flex;gap:6px}
-.kdots span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--mut)}
-.kdots i{width:18px;height:18px;border-radius:50%;background:var(--line)}
-.kdots i.on{background:var(--yolk)}
-.kdots span.now{color:var(--ink);font-weight:700}
-.ks{font-size:14px;font-weight:600;color:var(--mut);white-space:nowrap}
-.wsum{margin:28px 0 32px}
-.wsum h2{font-size:28px;margin:0 0 4px}
-.wsum p.s{margin:0 0 10px;color:var(--mut);font-size:14px}
-.wt{width:100%;border-collapse:collapse}
-.wt th,.wt td{padding:10px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
-.wt th{font-size:13px;color:var(--mut);font-weight:600}
-.wt td:first-child,.wt th:first-child{text-align:left;padding-left:0}
-.wt td b{font:700 22px "Barlow Condensed",sans-serif}
-.wt td.mt{color:var(--mut)}
 </style>
 <div class="wrap">
-  <section class="hero">
-    <div class="hero-t"><p class="hdate" id="hDate"></p><h2 class="hh" id="hHi">Hei!</h2><p class="hmsg" id="hMsg"></p></div>
-    <div class="rings"><svg viewBox="0 0 120 120" id="hRings" aria-hidden="true"></svg>
-      <ul class="rleg"><li style="--c:var(--A)"><b id="rT">0/3</b> økter denne uka</li><li style="--c:var(--red)"><b id="rP">0 g</b> protein i dag</li><li style="--c:var(--yolk)"><b id="rK">–</b> kreatin i dag</li></ul></div>
-    <div class="hwin" id="hWin" hidden><b id="hWinN"></b><span id="hWinT"></span></div>
+  <header class="htop2">
+    <div><p class="hdate" id="hDate"></p><h2 class="hh" id="hHi">Hei!</h2></div>
+    <span class="flame" id="hFlame" title="Aktive dager på rad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 1 1 2 2 3 2 0-2-1-4 0-6z"/></svg><b id="hFlameN">0</b></span>
+  </header>
+  <p class="hmsg" id="hMsg"></p>
+  <section class="ringc">
+    <svg viewBox="0 0 120 120" id="hRings" aria-hidden="true"></svg>
+    <ul class="rleg">
+      <li><b id="rT">0 av 3</b><span>økter denne uka</span></li>
+      <li><b id="rP" style="color:var(--red)">0 g</b><span id="rPl">protein i dag</span></li>
+      <li><b id="rK" style="color:var(--go)">–</b><span id="rKl">kreatin i dag</span></li>
+    </ul>
   </section>
-  <div class="cards">
-    <a class="hc" href="#trening" id="hT" style="--k:var(--A)"></a>
-    <a class="hc" href="#protein" id="hP" style="--k:var(--red)"></a>
-    <div class="hc kre" id="hK" style="--k:var(--yolk)">
-      <div class="hc-h"><h3>Kreatin</h3><span class="ks" id="kStreak"></span></div>
-      <div class="krow"><button class="kbtn" id="kBtn" aria-pressed="false">Ta kreatin i dag</button><div class="kdots" id="kDots" aria-label="Kreatin siste 7 dager"></div></div>
-      <p id="kTxt">3–5 g hver dag, også på hviledager. Tidspunktet spiller liten rolle.</p>
-    </div>
-    <a class="hc" href="#vekt" id="hV" style="--k:var(--wt)"></a>
+  <a class="cta" href="#trening" id="hT"></a>
+  <div class="minis">
+    <a class="mini" href="#vekt" id="hV"></a>
+    <a class="mini" href="#trening" id="hR"></a>
   </div>
-  <section class="badges">
+  <div class="hc kre" id="hK">
+    <div class="hc-h"><h3>Kreatin</h3><span class="ks" id="kStreak"></span></div>
+    <div class="krow"><button class="kbtn" id="kBtn" aria-pressed="false">Ta kreatin i dag</button><div class="kdots" id="kDots" aria-label="Kreatin siste 7 dager"></div></div>
+    <p id="kTxt">3–5 g hver dag, også på hviledager. Tidspunktet spiller liten rolle.</p>
+  </div>
+  <a class="nextb" href="#merker" id="hB"></a>
+  <section class="badges" id="merker">
     <h2>Merker <span id="bCount"></span></h2>
     <p class="s" id="bNext"></p>
     <div class="bgrid" id="bGrid"></div>
@@ -196,18 +213,18 @@ button{cursor:pointer}
 .weeks-l{font-size:13px;color:var(--mut);text-align:right;margin-top:4px}
 .status{font-size:13px;color:var(--mut);min-height:20px}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 6px}
-.tab{height:64px;border-radius:14px;border:2px solid var(--line);background:var(--bg);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:22px}
+.tab{height:56px;border-radius:14px;border:2px solid var(--line);background:var(--card);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:22px}
 .tab .plate{width:26px;height:26px;border-radius:50%;background:var(--p);box-shadow:inset 0 0 0 5px color-mix(in srgb,var(--p) 70%,#000),inset 0 0 0 9px var(--p),inset 0 0 0 11px color-mix(in srgb,#fff 35%,var(--p))}
-.tab[aria-pressed=true]{border-color:var(--p);background:color-mix(in srgb,var(--p) 12%,var(--bg))}
+.tab[aria-pressed=true]{border-color:var(--p);background:color-mix(in srgb,var(--p) 18%,var(--card))}
 .meta{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0 14px;flex-wrap:wrap}
 .meta label{font-size:14px;color:var(--mut);display:flex;align-items:center;gap:8px}
 .meta input{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);font-size:16px}
 .hint{font-size:14px;color:var(--mut)}
 .rule{margin:-6px 0 14px}
 .list{display:flex;flex-direction:column;gap:12px}
-.ex{background:var(--card);border-radius:16px;padding:14px 14px 12px;border-left:6px solid var(--cur)}
+.ex{background:var(--card);border-radius:22px;padding:16px;border-top:4px solid var(--cur)}
 .ex-h{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
-.ex h2{font-size:24px;line-height:1.1;margin:0}
+.ex h2{font-size:30px;line-height:1.05;margin:0}
 .tgt{font-size:14px;color:var(--mut);white-space:nowrap}
 .last{font-size:14px;color:var(--mut);margin:2px 0 10px}
 .up{display:inline-block;font-size:13px;font-weight:600;background:var(--ink);color:var(--bg);border-radius:6px;padding:1px 7px;margin-left:6px}
@@ -215,14 +232,38 @@ button{cursor:pointer}
 .plus{font-size:12px;background:var(--ink);color:var(--bg);border-radius:5px;padding:0 5px;white-space:nowrap}
 .f{position:relative;display:block}
 .f span{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--mut);pointer-events:none}
-.sets{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
-.st{display:flex;flex-direction:column;gap:6px;padding:8px;border:2px solid var(--line);border-radius:12px;background:var(--bg);transition:background .15s,border-color .15s}
-.st.ok{border-color:var(--go);background:color-mix(in srgb,var(--go) 22%,var(--bg))}
+.sets{display:flex;flex-direction:column;gap:8px}
+.exnav{display:flex;align-items:center;gap:10px;margin:6px 0 10px}
+.segs{display:flex;gap:4px;flex:1}
+.segs button{flex:1;height:28px;border:0;background:none;padding:0}
+.segs button::before{content:"";display:block;height:6px;border-radius:9px;background:var(--line)}
+.segs button.dn::before{background:var(--go)}
+.segs button.on::before{background:var(--cur);box-shadow:0 0 10px color-mix(in srgb,var(--cur) 60%,transparent)}
+.exc{font-size:14px;color:var(--mut);white-space:nowrap}
+.ex[hidden]{display:none}
+.ex-pn{display:flex;gap:8px;margin-top:14px}
+.ex-pn button{flex:1;height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card2);font:700 19px "Barlow Condensed",sans-serif}
+.ex-pn button:disabled{opacity:.35;cursor:default}
+.ex-pn button.go{background:var(--cur);color:var(--on);border-color:var(--cur)}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 52px;gap:8px;align-items:start}
+.srow.nk{grid-template-columns:minmax(0,1fr) 52px}
+.cell{display:flex;flex-direction:column;gap:2px;align-items:center}
+.cell>span{font-size:12px;color:var(--mut)}
+.stp{display:flex;align-items:center;width:100%;border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden}
+.stp button{width:38px;height:48px;flex:none;border:0;background:none;font-size:24px;line-height:1;color:var(--mut)}
+.stp button:active{background:var(--card2)}
+.stp input{flex:1;width:100%;height:48px;border:0;background:none;text-align:center;padding:0;font:700 22px "Barlow Condensed",sans-serif}
+.fin{width:52px;height:48px;border-radius:12px;border:2px solid var(--line);background:none;display:grid;place-items:center;color:var(--mut)}
+.fin svg{width:24px;height:24px}
+.st.ok .fin{background:var(--go);border-color:var(--go);color:#0E1014}
+.rek{font-size:11px;font-weight:700;letter-spacing:.05em;background:var(--C);color:#141414;border-radius:6px;padding:1px 6px}
+.rek[hidden]{display:none}
+.st{display:flex;flex-direction:column;gap:8px;padding:10px;border:2px solid var(--line);border-radius:16px;background:var(--bg);transition:background .15s,border-color .15s}
+.st.ok{border-color:color-mix(in srgb,var(--go) 70%,transparent);background:color-mix(in srgb,var(--go) 10%,var(--bg))}
 .st.just{animation:pop .35s cubic-bezier(.2,.9,.3,1.4)}
 @keyframes pop{0%{transform:scale(.94)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
 .st.ok .sl>span:first-child::after{content:" ✓";color:var(--go)}
 .st input::placeholder{color:color-mix(in srgb,var(--mut) 70%,transparent)}
-.st input{width:100%;height:44px;text-align:left;padding:0 34px 0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:700 20px "Barlow Condensed",sans-serif}
 .tip{font-size:14px;color:var(--mut);margin:10px 0 0}
 .hist{margin-top:36px;padding-bottom:24px}
 .hist h2{font-size:28px;margin:0 0 4px}
@@ -235,7 +276,7 @@ button{cursor:pointer}
 .w li b{color:var(--ink);font-weight:500}
 .del{height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px;color:var(--mut)}
 .more{margin-top:8px;height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:3;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+.bar{position:fixed;left:0;right:0;bottom:calc(var(--tab) + env(safe-area-inset-bottom,0px));z-index:3;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 16px}
 .bar .wrap{display:flex;gap:12px;align-items:center;padding:0}
 .count{font-size:14px;color:var(--mut);flex:1}
 .meta select{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 8px;background:var(--bg);font-size:16px}
@@ -253,7 +294,7 @@ button{cursor:pointer}
 @media(max-width:420px){.rest .rl{display:none}.rest button{padding:0 8px}.bar .save{padding:0 16px}}
 .save{height:52px;padding:0 26px;border-radius:14px;border:0;background:var(--cur);color:var(--on);font:700 20px "Barlow Condensed",sans-serif;cursor:pointer}
 .save:disabled{opacity:.45;cursor:default}
-.toast{position:fixed;left:50%;bottom:92px;z-index:6;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:flex;gap:14px;align-items:center;transition:.2s;pointer-events:none;max-width:calc(100% - 32px)}
+.toast{position:fixed;left:50%;bottom:calc(var(--tab) + 92px);z-index:6;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:flex;gap:14px;align-items:center;transition:.2s;pointer-events:none;max-width:calc(100% - 32px)}
 .toast.on{opacity:1;transform:translateX(-50%);pointer-events:auto}
 .toast button{background:none;border:0;color:inherit;font-weight:600;text-decoration:underline;cursor:pointer;min-height:36px}
 </style>
@@ -276,9 +317,9 @@ button{cursor:pointer}
     <label for="restSel">Pause <select id="restSel"><option value="0">Av</option><option value="60">1:00</option><option value="90">1:30</option><option value="120">2:00</option><option value="180">3:00</option></select></label>
     <span class="hint" id="next"></span>
   </div>
-  <p class="hint rule">Skriv reps for hvert sett. Kg står fra sist, og settet blir grønt når begge er fylt inn. Kg du endrer fylles inn i settene etter. Når et sett når «opp ved»-tallet for øvelsen, er vekta for det settet 2,5 kg høyere neste økt.</p>
+  <p class="hint rule">Én øvelse om gangen. Juster kg og reps med − og +, og trykk ✓ når settet er ferdig. Kg står fra sist, og når et sett når «opp ved»-tallet, går vekta 2,5 kg opp neste økt.</p>
 </div>
-<main class="wrap"><div class="list" id="list"></div></main>
+<main class="wrap"><div class="exnav"><div class="segs" id="segs"></div><span class="exc" id="exc"></span></div><div class="list" id="list"></div><div class="ex-pn"><button id="exPrev">‹ Forrige</button><button id="exNext">Neste ›</button></div></main>
 <section class="wrap prog">
   <h2>Fremgang</h2>
   <div class="prog-h"><select id="progSel" aria-label="Velg øvelse"></select><span class="hint" id="progTxt"></span></div>
@@ -340,7 +381,7 @@ form.own input[type=number]{flex:0 1 110px}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
 .day{display:flex;flex-direction:column;align-items:center;gap:6px}
 .pbar{width:100%;max-width:44px;height:110px;background:var(--line);border-radius:8px;position:relative;overflow:hidden}
-.pbar i{position:absolute;left:0;right:0;bottom:0;background:var(--yolk);border-radius:8px}
+.pbar i{position:absolute;left:0;right:0;bottom:0;background:var(--red);border-radius:8px}
 .pbar.hit i{background:var(--ok)}
 .day span{font-size:13px;color:var(--mute)}
 .day.now span{color:var(--ink);font-weight:700}
@@ -349,7 +390,7 @@ form.own input[type=number]{flex:0 1 110px}
 .stat span{color:var(--mute);font-size:14px}
 .note{color:var(--mute);font-size:13px;padding:20px 0 32px}
 #party{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
-.ptoast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,160%);background:var(--ink);color:var(--bg);padding:16px 22px;border-radius:16px;font-weight:700;font-size:18px;width:max-content;max-width:min(92vw,460px);text-align:center;transition:transform .45s cubic-bezier(.2,.9,.3,1.3);z-index:8}
+.ptoast{position:fixed;left:50%;bottom:calc(var(--tab) + 24px);transform:translate(-50%,160%);background:var(--ink);color:var(--bg);padding:16px 22px;border-radius:16px;font-weight:700;font-size:18px;width:max-content;max-width:min(92vw,460px);text-align:center;transition:transform .45s cubic-bezier(.2,.9,.3,1.3);z-index:8}
 .ptoast.on{transform:translate(-50%,0)}.ptoast:not(.on){visibility:hidden;transition:transform .45s,visibility 0s .45s}
 .ptoast small{display:block;font-weight:400;font-size:15px;opacity:.85;margin-top:2px}
 </style>
@@ -410,16 +451,24 @@ form.own input[type=number]{flex:0 1 110px}
 <style>
 .vtop{padding:20px 0 4px}
 .vtop p{margin:2px 0 0;color:var(--mut)}
-.kpis{display:flex;gap:28px;flex-wrap:wrap;margin:14px 0 6px}
-.kpi b{display:block;font:700 clamp(40px,11vw,56px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.vhero{margin:12px 0 4px}
+.vhero b{display:block;font:700 clamp(64px,19vw,88px)/.95 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.vhero b small{font-size:.35em;font-weight:600;color:var(--mut)}
+.vhero .chg{display:inline-block;margin-top:8px;font-weight:700;font-size:15px;border-radius:999px;padding:4px 12px;background:color-mix(in srgb,var(--go) 16%,transparent);color:var(--go)}
+.vhero .chg.upc{background:color-mix(in srgb,var(--A) 16%,transparent);color:var(--A)}
+.vhero .chg[hidden]{display:none}
+.vhero p{margin:6px 0 0;color:var(--mut);font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 0}
+.kpi{background:var(--card);border-radius:16px;padding:12px}
+.kpi b{display:block;white-space:nowrap;font:700 22px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
 .kpi b small{font-size:.45em;font-weight:600}
-.kpi span{font-size:14px;color:var(--mut)}
-.kpi.sm b{font-size:32px}
+.kpi span{font-size:12px;color:var(--mut);line-height:1.3;display:block;margin-top:2px}
 .dn{color:var(--go)}.upc{color:var(--A)}
 .ranges{display:flex;gap:6px;margin:10px 0}
 .ranges button{height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:14px}
-.ranges button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.fig{position:relative;height:260px;background:var(--card);border-radius:16px}
+.ranges button[aria-pressed=true]{background:var(--wt);color:#fff;border-color:var(--wt)}
+.ranges{margin:18px 0 10px}
+.fig{position:relative;height:260px;background:var(--card);border-radius:20px}
 .fig svg{position:absolute;inset:0;width:100%;height:100%}
 .fig .none[hidden]{display:none}.fig .none{position:absolute;inset:0;display:grid;place-content:center;color:var(--mut);text-align:center;padding:16px}
 .vsec{padding:24px 0 0}
@@ -446,15 +495,16 @@ form.own input[type=number]{flex:0 1 110px}
     <h2 class="vt">Vekt</h2>
     <p id="vsub">Før vekta selv, eller hent den fra Withings-eksporten.</p>
   </header>
-  <div class="kpis">
-    <div class="kpi"><b id="vNow">–</b><span id="vNowL">Siste veiing</span></div>
-    <div class="kpi sm"><b id="v30">–</b><span>Endring siste 30 dager</span></div>
-    <div class="kpi sm"><b id="vAvg">–</b><span>Snitt siste 7 dager</span></div>
-  </div>
+  <div class="vhero"><b id="vNow">–</b><span class="chg" id="vYr" hidden></span><p id="vNowL">Siste veiing</p></div>
   <div class="ranges" id="ranges">
     <button data-r="30" aria-pressed="false">30 d</button><button data-r="90" aria-pressed="true">90 d</button><button data-r="365" aria-pressed="false">1 år</button><button data-r="0" aria-pressed="false">Alt</button>
   </div>
   <div class="fig" id="fig"><svg id="chart" aria-label="Vektkurve"></svg><div class="none" id="vnone" hidden>Ingen veiinger ennå. Før dagens vekt under, eller importer fra Withings.</div></div>
+  <div class="kpis">
+    <div class="kpi"><b id="v30">–</b><span>siste 30 dager</span></div>
+    <div class="kpi"><b id="vAvg">–</b><span>snitt siste 7 dager</span></div>
+    <div class="kpi"><b id="vGoalK">–</b><span id="vGoalL">til målet</span></div>
+  </div>
 
   <section class="vsec">
     <h2>Før vekt</h2>
@@ -463,6 +513,15 @@ form.own input[type=number]{flex:0 1 110px}
       <label>Vekt, kg<input id="vKg" inputmode="decimal" placeholder="f.eks. 84,2"></label>
       <label>Fett % (valgfritt)<input id="vFat" inputmode="decimal" placeholder="f.eks. 22"></label>
       <button class="vbtn">Lagre</button>
+    </form>
+  </section>
+
+  <section class="vsec">
+    <h2>Mål</h2>
+    <form class="vform" id="gform">
+      <label>Målvekt, kg<input id="gKg" inputmode="decimal" placeholder="f.eks. 115"></label>
+      <button class="vbtn">Lagre mål</button>
+      <button type="button" class="vbtn ghost" id="gClr" hidden>Fjern</button>
     </form>
   </section>
 
@@ -518,7 +577,7 @@ const parseD=s=>{const [y,m,d]=String(s).split("-").map(Number);return new Date(
 const fmtD=s=>parseD(s).toLocaleDateString("nb-NO",{weekday:"short",day:"numeric",month:"short"});
 const kgTxt=k=>String(k).replace(".",",");
 
-let workouts=[],okt="A",draft={},touched=false,mode="local",shown=10,lastDel=null,toastT=0;
+let workouts=[],okt="A",draft={},cur=0,touched=false,mode="local",shown=10,lastDel=null,toastT=0;
 
 function lsGet(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch(e){return f}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -535,7 +594,7 @@ function lastFor(name){for(const w of sorted()){const e=(w.ex||[]).find(x=>x.n==
 const isDone=(x,d,j)=>Number(d.reps[j])>0&&(x.nokg||num(d.kg[j])!=null);
 function setupDraft(){
   const saved=lsGet(DRAFT,null);
-  if(saved&&saved.okt===okt&&saved.date===$("date").value&&saved.d&&PLAN[okt].every(x=>saved.d[x.n]&&Array.isArray(saved.d[x.n].ph))){draft=saved.d;touched=true;return}
+  if(saved&&saved.okt===okt&&saved.date===$("date").value&&saved.d&&PLAN[okt].every(x=>saved.d[x.n]&&Array.isArray(saved.d[x.n].ph))){draft=saved.d;touched=true;cur=firstOpen();return}
   draft={};touched=false;
   for(const x of PLAN[okt]){
     const l=lastFor(x.n),lk=l?setKgs(l.e):[],lr=l?l.e.r:[];const kg=[],reps=[],ph=[],up=[];let prevK=null;
@@ -549,6 +608,20 @@ function setupDraft(){
     draft[x.n]={kg,reps,ph,up,ed:Array(x.s).fill(false)};
   }
 }
+function firstOpen(){const i=PLAN[okt].findIndex(x=>{const d=draft[x.n];return !d||!d.reps.every((_,j)=>isDone(x,d,j))});return i<0?0:i}
+function bestKg(name){const v=workouts.flatMap(o=>(o.ex||[]).filter(q=>q.n===name).flatMap(q=>setKgs(q))).filter(v=>v!=null);return v.length?Math.max(...v):null}
+const isRek=(x,d,j,b)=>!x.nokg&&b!=null&&isDone(x,d,j)&&num(d.kg[j])>b;
+const exDone=x=>{const d=draft[x.n];return !!d&&d.reps.every((_,j)=>isDone(x,d,j))};
+const CHK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function exNav(){
+  const P=PLAN[okt];cur=Math.max(0,Math.min(cur,P.length-1));
+  P.forEach((_,i)=>{const el=$("ex-"+i);if(el)el.hidden=i!==cur});
+  $("segs").innerHTML=P.map((x,i)=>`<button class="${i===cur?"on":exDone(x)?"dn":""}" data-x="${i}" aria-label="${esc(x.n)}${exDone(x)?", ferdig":""}"${i===cur?' aria-current="step"':""}></button>`).join("");
+  $("exc").textContent=`Øvelse ${cur+1} av ${P.length}`;
+  $("exPrev").disabled=cur===0;
+  const last=cur===P.length-1;$("exNext").textContent=last?"Til lagring ›":"Neste ›";$("exNext").disabled=last&&$("save").disabled;
+  $("exNext").classList.toggle("go",exDone(P[cur]));
+}
 function saveDraft(){lsSet(DRAFT,{okt,date:$("date").value,d:draft})}
 
 function render(){
@@ -556,18 +629,21 @@ function render(){
   document.documentElement.style.setProperty("--on",ON[okt]);
   for(const o of "ABC")$("tab-"+o).setAttribute("aria-pressed",o===okt);
   $("list").innerHTML=PLAN[okt].map((x,i)=>{
-    const d=draft[x.n],l=lastFor(x.n);
+    const d=draft[x.n],l=lastFor(x.n),bk=bestKg(x.n),sek=x.u==="sek";
     const lastTxt=l?`Sist ${esc(fmtD(l.w.date))}: ${setsTxt(l.e,x.nokg)}`:"Ikke logget før";
-    return `<article class="ex">
+    return `<article class="ex" id="ex-${i}"${i===cur?"":" hidden"}>
       <div class="ex-h"><h2>${esc(x.n)}</h2><span class="tgt">${x.s} × ${x.lo===x.hi?x.lo:x.lo+"–"+x.hi} ${x.u||"reps"}${x.nokg?"":` · opp ved ${upAt(x)}`}</span></div>
-      <p class="last">${lastTxt}${d.up.some(Boolean)?`<span class="up">${upAt(x)} reps sist, vekta opp på merket sett</span>`:""}</p>
-      <div class="sets" style="--n:${x.s}">${d.reps.map((r,j)=>`<div class="st${isDone(x,d,j)?" ok":""}" id="st-${i}-${j}">
-        <div class="sl"><span>Sett ${j+1}</span>${d.up[j]?`<span class="plus">+${esc(kgTxt(STEP))} kg</span>`:""}</div>
-        ${x.nokg?"":`<label class="f"><input id="kg-${i}-${j}" data-i="${i}" data-j="${j}" data-f="kg" inputmode="decimal" value="${esc(d.kg[j])}" aria-label="Kg sett ${j+1}"><span>kg</span></label>`}
-        <label class="f"><input id="r-${i}-${j}" data-i="${i}" data-j="${j}" data-f="r" inputmode="numeric" value="${esc(r)}" placeholder="${esc(d.ph[j])}" aria-label="${x.u==="sek"?"Sekunder":"Reps"} sett ${j+1}"><span>${x.u==="sek"?"sek":"reps"}</span></label></div>`).join("")}</div>
+      <p class="last">${lastTxt}${bk!=null?` · beste ${esc(kgTxt(bk))} kg`:""}${d.up.some(Boolean)?`<span class="up">Vekta opp på merket sett</span>`:""}</p>
+      <div class="sets">${d.reps.map((r,j)=>`<div class="st${isDone(x,d,j)?" ok":""}" id="st-${i}-${j}">
+        <div class="sl"><span>Sett ${j+1}</span><span style="display:flex;gap:6px">${d.up[j]?`<span class="plus">+${esc(kgTxt(STEP))} kg</span>`:""}<span class="rek" id="rk-${i}-${j}"${isRek(x,d,j,bk)?"":" hidden"}>REKORD</span></span></div>
+        <div class="srow${x.nokg?" nk":""}">
+        ${x.nokg?"":`<div class="cell"><div class="stp"><button type="button" data-s="-1" data-t="kg-${i}-${j}" aria-label="Mindre kg">−</button><input id="kg-${i}-${j}" data-i="${i}" data-j="${j}" data-f="kg" inputmode="decimal" value="${esc(d.kg[j])}" placeholder="0" aria-label="Kg sett ${j+1}"><button type="button" data-s="1" data-t="kg-${i}-${j}" aria-label="Mer kg">+</button></div><span>kg</span></div>`}
+        <div class="cell"><div class="stp"><button type="button" data-s="-1" data-t="r-${i}-${j}" aria-label="Færre">−</button><input id="r-${i}-${j}" data-i="${i}" data-j="${j}" data-f="r" inputmode="numeric" value="${esc(r)}" placeholder="${esc(d.ph[j])}" aria-label="${sek?"Sekunder":"Reps"} sett ${j+1}"><button type="button" data-s="1" data-t="r-${i}-${j}" aria-label="Flere">+</button></div><span>${sek?"sek":"reps"}</span></div>
+        <button type="button" class="fin" data-fin="${i}-${j}" aria-label="Sett ${j+1} ferdig">${CHK}</button>
+        </div></div>`).join("")}</div>
       ${x.t?`<p class="tip">${esc(x.t)}</p>`:""}
     </article>`}).join("");
-  updCount();renderHist();renderWeeks();renderProg();HUB.changed();
+  updCount();exNav();renderHist();renderWeeks();renderProg();HUB.changed();
 }
 function updCount(){
   let n=0;for(const x of PLAN[okt]){const d=draft[x.n];if(d)d.reps.forEach((_,j)=>{if(isDone(x,d,j))n++})}
@@ -611,7 +687,21 @@ async function remove(id){
   else{workouts=workouts.filter(x=>x.id!==id);lsSet(LS,workouts);render()}
 }
 
-$("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;okt=b.dataset.o;try{localStorage.removeItem(DRAFT)}catch(e){}setupDraft();render()});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;okt=b.dataset.o;try{localStorage.removeItem(DRAFT)}catch(e){}setupDraft();cur=0;render()});
+$("list").addEventListener("click",e=>{
+  const sb=e.target.closest("[data-s]"),fb=e.target.closest("[data-fin]");
+  if(sb){const inp=$(sb.dataset.t);if(!inp)return;const isKg=inp.dataset.f==="kg",x=PLAN[okt][+inp.dataset.i],sek=x.u==="sek";
+    const base=num(inp.value)??num(inp.placeholder)??0,st=isKg?STEP:sek?5:1;
+    let v=Math.max(0,Math.round((base+Number(sb.dataset.s)*st)*10)/10);
+    inp.value=isKg?kgTxt(v):String(Math.round(v));inp.dispatchEvent(new Event("input",{bubbles:true}));return}
+  if(fb){const [i,j]=fb.dataset.fin.split("-");const x=PLAN[okt][+i],d=draft[x.n],r=$("r-"+i+"-"+j);
+    if(isDone(x,d,+j)){r.value="";r.dispatchEvent(new Event("input",{bubbles:true}));return}
+    if(!x.nokg&&num(d.kg[+j])==null){toast("Fyll inn kg først");$("kg-"+i+"-"+j).focus();return}
+    if(!r.value)r.value=String(d.ph[+j]??x.lo);r.dispatchEvent(new Event("input",{bubbles:true}))}
+});
+$("segs").addEventListener("click",e=>{const b=e.target.closest("[data-x]");if(!b)return;cur=+b.dataset.x;exNav()});
+$("exPrev").addEventListener("click",()=>{cur--;exNav()});
+$("exNext").addEventListener("click",()=>{if(cur>=PLAN[okt].length-1){$("save").focus();return}cur++;exNav()});
 $("date").addEventListener("change",()=>saveDraft());
 $("list").addEventListener("input",e=>{
   const t=e.target;if(t.dataset.i==null)return;touched=true;const x=PLAN[okt][+t.dataset.i],d=draft[x.n];
@@ -620,7 +710,8 @@ $("list").addEventListener("input",e=>{
   else{const v=t.value.replace(/[^\d.,]/g,"");d.kg[j]=v;d.ed[j]=true;
     for(let k=j+1;k<d.kg.length;k++){if(d.ed[k]||isDone(x,d,k))continue;d.kg[k]=v;const el=$("kg-"+t.dataset.i+"-"+k);if(el)el.value=v}}
   d.reps.forEach((_,k)=>{const el=$("st-"+t.dataset.i+"-"+k);if(el){const was2=el.classList.contains("ok"),now2=isDone(x,d,k);el.classList.toggle("ok",now2);if(now2&&!was2){el.classList.remove("just");void el.offsetWidth;el.classList.add("just")}}});
-  updCount();saveDraft();
+  const bk=bestKg(x.n);d.reps.forEach((_,k)=>{const rk=$("rk-"+t.dataset.i+"-"+k);if(rk)rk.hidden=!isRek(x,d,k,bk)});
+  updCount();saveDraft();exNav();
   if(!was&&isDone(x,d,j))startRest();
 });
 $("save").addEventListener("click",async()=>{
@@ -640,7 +731,7 @@ $("save").addEventListener("click",async()=>{
     HUB.cheer(prs.length?(prs.length===1?"Ny rekord!":prs.length+" nye rekorder!"):`Økt ${okt} er i boka!`,
       prs.length?prs.map(e=>`${e.n} ${kgTxt(e.kg)} kg`).join(" · "):`Du løftet ${vol.toLocaleString("nb-NO")} kg totalt. Økt nummer ${nSess}.`,true);
     if(mode==="db"){workouts=workouts.filter(x=>x.id!==w.id).concat([w])}okt=nextOkt();
-    setupDraft();render();window.scrollTo({top:0,behavior:"smooth"})}
+    setupDraft();cur=0;render();window.scrollTo({top:0,behavior:"smooth"})}
   catch(err){toast("Kunne ikke lagre. Prøv igjen.");updCount()}
 });
 $("hist").addEventListener("click",async e=>{
@@ -696,7 +787,7 @@ function startRest(){
 $("restAdd").addEventListener("click",()=>{restEnd=Math.max(restEnd,Date.now())+30000;$("rest").classList.remove("end");tickRest()});
 $("restStop").addEventListener("click",stopRest);
 
-HUB.T={get workouts(){return workouts},nextOkt,PLAN,today};
+HUB.T={get workouts(){return workouts},nextOkt,PLAN,today,ups:o=>PLAN[o].filter(x=>{if(x.nokg)return false;const l=lastFor(x.n);return !!l&&(l.e.r||[]).some(r=>Number(r)>=upAt(x))}).length};
 
 $("date").value=today();
 workouts=[];okt="A";setupDraft();render();
@@ -863,7 +954,8 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const nf=(v,d=1)=>Number(v).toFixed(d).replace(".",",");
 const num=v=>{const n=parseFloat(String(v??"").trim().replace(",","."));return isNaN(n)?null:n};
 const LS="vekt.v1";
-let W={},IMP={},VD=new Set(),mode="pending",range=90,shownV=15;
+let W={},IMP={},VD=new Set(),mode="pending",range=90,shownV=15,GOAL=null;
+const GLS="vekt.maal";
 // Imported Withings history lives in one document, "vimport" ({days:{"YYYY-MM-DD":[kg,fat%|null]}}); weigh-ins typed in the app are v-YYYY-MM-DD documents and win over imported ones.
 
 function lsGet(){try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}}}
@@ -891,7 +983,8 @@ async function putImport(rows){
 
 function stats(){
   const L=list();HUB.latestKg=L.length?Number(L[L.length-1].kg):null;
-  if(!L.length){$("vNow").textContent="–";$("v30").textContent="–";$("vAvg").textContent="–";$("vNowL").textContent="Siste veiing";return L}
+  $("gKg").value=GOAL?nf(GOAL):"";$("gClr").hidden=!GOAL;
+  if(!L.length){$("vNow").textContent="–";$("v30").textContent="–";$("vAvg").textContent="–";$("vNowL").textContent="Siste veiing";$("vYr").hidden=true;$("vGoalK").textContent=GOAL?nf(GOAL)+" kg":"–";$("vGoalL").textContent=GOAL?"målvekt":"sett et mål under";return L}
   const last=L[L.length-1];
   $("vNow").innerHTML=esc(nf(last.kg))+"<small> kg</small>";
   $("vNowL").textContent="Siste veiing, "+parseD(last.d).toLocaleDateString("nb-NO",{day:"numeric",month:"short"})+(last.fat?` · ${nf(last.fat)} % fett`:"");
@@ -902,6 +995,10 @@ function stats(){
   else{$("v30").textContent=(diff>0?"+":diff<0?"−":"±")+nf(Math.abs(diff))+" kg";$("v30").className=diff<0?"dn":diff>0?"upc":""}
   const c7=new Date(t);c7.setDate(t.getDate()-6);const w7=L.filter(e=>parseD(e.d)>=c7);
   $("vAvg").textContent=nf(w7.reduce((a,e)=>a+Number(e.kg),0)/w7.length)+" kg";
+  const y0=L.find(e=>parseD(e.d).getFullYear()===t.getFullYear()),yd=y0&&y0!==last?last.kg-y0.kg:null;
+  $("vYr").hidden=yd==null;if(yd!=null){$("vYr").textContent=(yd>0?"+":yd<0?"−":"±")+nf(Math.abs(yd))+" kg siden "+(y0.d.slice(5)==="01-01"?"nyttår":parseD(y0.d).toLocaleDateString("nb-NO",{day:"numeric",month:"long"}));$("vYr").classList.toggle("upc",yd>0)}
+  if(GOAL){const g=last.kg-GOAL;$("vGoalK").textContent=Math.abs(g)<.05?"Nådd!":nf(Math.abs(g))+" kg";$("vGoalL").textContent=Math.abs(g)<.05?"målet på "+nf(GOAL)+" kg":g>0?"igjen til "+nf(GOAL)+" kg":"under målet på "+nf(GOAL)+" kg"}
+  else{$("vGoalK").textContent="–";$("vGoalL").textContent="sett et mål under"}
   return L;
 }
 
@@ -914,7 +1011,7 @@ function draw(){
   if(!pts.length||!W0){s.innerHTML=L.length?`<text x="50%" y="50%" text-anchor="middle" fill="currentColor" opacity=".6" font-size="14">Ingen veiinger i denne perioden</text>`:"";return}
   const narrow=W0<520,pl=narrow?36:44,pr=14,pt=16,pb=28;
   const t0=parseD(pts[0].d).getTime(),t1=Math.max(parseD(pts[pts.length-1].d).getTime(),t0+864e5);
-  const ks=pts.map(e=>Number(e.kg));let lo=Math.min(...ks),hi=Math.max(...ks);
+  const ks=pts.map(e=>Number(e.kg));if(GOAL)ks.push(GOAL);let lo=Math.min(...ks),hi=Math.max(...ks);
   const padK=Math.max((hi-lo)*.15,.8);lo=Math.floor(lo-padK);hi=Math.ceil(hi+padK);
   const X=t=>pl+(t-t0)/(t1-t0)*(W0-pl-pr),Y=k=>pt+(hi-k)/(hi-lo)*(H-pt-pb);
   const step=Math.max(1,Math.ceil((hi-lo)/4));let g="";
@@ -926,7 +1023,8 @@ function draw(){
   const path=avg.map(([t,k],i)=>(i?"L":"M")+X(t).toFixed(1)+" "+Y(k).toFixed(1)).join("");
   const dots=pts.length<=160?pts.map(e=>`<circle cx="${X(parseD(e.d).getTime()).toFixed(1)}" cy="${Y(e.kg).toFixed(1)}" r="${narrow?2.5:3}" fill="var(--wt)" opacity=".45"><title>${esc(e.d)}: ${esc(nf(e.kg))} kg</title></circle>`).join(""):"";
   const last=avg[avg.length-1];
-  s.innerHTML=`<g style="color:var(--ink)">${g}</g>${dots}<path d="${path}" fill="none" stroke="var(--wt)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(last[0])}" cy="${Y(last[1])}" r="5" fill="var(--wt)" stroke="var(--card)" stroke-width="2"/>`;
+  const gl=GOAL?`<line x1="${pl}" x2="${W0-pr}" y1="${Y(GOAL).toFixed(1)}" y2="${Y(GOAL).toFixed(1)}" stroke="var(--go)" stroke-width="2" stroke-dasharray="6 6"/><text x="${W0-pr}" y="${(Y(GOAL)-6).toFixed(1)}" text-anchor="end" font-size="12" font-weight="700" fill="var(--go)">Mål ${esc(nf(GOAL))}</text>`:"";
+  s.innerHTML=`<g style="color:var(--ink)">${g}</g>${gl}${dots}<path d="${path}" fill="none" stroke="var(--wt)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(last[0])}" cy="${Y(last[1])}" r="5" fill="var(--wt)" stroke="var(--card)" stroke-width="2"/>`;
 }
 const ro=new ResizeObserver(draw);ro.observe(s);
 
@@ -936,7 +1034,7 @@ function renderList(){
   $("vmore").hidden=L.length<=shownV;$("vmore").textContent=`Vis flere (${L.length-shownV})`;
 }
 function renderAll(){stats();draw();renderList();HUB.P&&HUB.P.render();HUB.changed()}
-HUB.V={list};
+HUB.V={list,get goal(){return GOAL}};
 
 $("ranges").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;range=Number(b.dataset.r);for(const x of $("ranges").children)x.setAttribute("aria-pressed",x===b);draw()});
 $("vDate").value=key(new Date());
@@ -947,6 +1045,10 @@ $("vform").addEventListener("submit",async e=>{
   try{await put(d,rec);$("vKg").value="";$("vFat").value="";$("imp").textContent=""}catch(err){$("vnote").textContent="Kunne ikke lagre veiingen. Prøv igjen."}
   renderAll();
 });
+async function saveGoal(v){GOAL=v;if(mode==="db"){if(v)await HUB.col.doc("vmaal").set({kg:v,t:Date.now()});else await HUB.col.doc("vmaal").delete()}else{try{v?localStorage.setItem(GLS,String(v)):localStorage.removeItem(GLS)}catch(e){}}}
+$("gform").addEventListener("submit",async e=>{e.preventDefault();const v=num($("gKg").value);if(!v||v<30||v>350){$("gKg").focus();return}
+  try{await saveGoal(Math.round(v*10)/10)}catch(err){$("vnote").textContent="Kunne ikke lagre målet. Prøv igjen."}renderAll()});
+$("gClr").addEventListener("click",async()=>{try{await saveGoal(null)}catch(err){}renderAll()});
 $("vlist").addEventListener("click",async e=>{const b=e.target.closest(".x");if(!b)return;try{await drop(b.dataset.d)}catch(err){}renderAll()});
 $("vmore").addEventListener("click",()=>{shownV+=30;renderList()});
 
@@ -1004,8 +1106,8 @@ dz.addEventListener("drop",e=>{e.preventDefault();dz.classList.remove("over");co
 renderAll();
 HUB.on((docs,isFirst)=>{
   if(mode!=="pending")return;
-  if(docs===null){mode="local";W=lsGet();$("vnote").textContent="Veiingene lagres bare i denne nettleseren akkurat nå."}
-  else if(isFirst){mode="db";W={};
+  if(docs===null){mode="local";W=lsGet();try{GOAL=num(localStorage.getItem(GLS))}catch(e){GOAL=null}$("vnote").textContent="Veiingene lagres bare i denne nettleseren akkurat nå."}
+  else if(isFirst){mode="db";W={};const gm=docs.find(d=>d.id==="vmaal");GOAL=gm&&Number(gm.kg)>0?Number(gm.kg):null;
     const im=docs.find(d=>d.id==="vimport");if(im&&im.days)for(const [day,v] of Object.entries(im.days)){if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Array.isArray(v)||!(Number(v[0])>0))continue;IMP[day]={kg:Number(v[0]),fat:v[1]!=null?Number(v[1]):null};W[day]={kg:Number(v[0]),src:"withings",...(v[1]!=null?{fat:Number(v[1])}:{})}}
     for(const d of docs)if(/^v-\d{4}-\d{2}-\d{2}$/.test(d.id)){const {id,...r}=d;W[id.slice(2)]=r;VD.add(id.slice(2))}$("vnote").textContent="Veiingene lagres på kontoen din sammen med trening og protein."}
   else return;
@@ -1051,19 +1153,25 @@ function prCount(ws){const best={};let n=0;for(const w of ws.slice().sort((a,b)=
 const ring=(r,c,f)=>{const C=2*Math.PI*r;return `<circle cx="60" cy="60" r="${r}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="11"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="${c}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-Math.min(Math.max(f,0),1))).toFixed(1)}"/>`};
 const medal=(c,g)=>`<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M15 2h7l4 12h-7zM33 2h-7l-4 12h7z" fill="${c}" opacity=".55"/><circle cx="24" cy="29" r="16" fill="${c}"/><circle cx="24" cy="29" r="12" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2"/><text x="24" y="34" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="${g.length>2?11:14}" fill="#fff">${esc(g)}</text></svg>`;
 let seenB=null;const BLS="merker.v1",t0=Date.now();
+function lastPR(ws){const best={};let r=null;for(const w of ws.slice().sort((a,b)=>(a.date+a.at).localeCompare(b.date+b.at)))for(const e of (w.ex||[])){const ks=kgsOf(e).filter(v=>v!=null);if(!ks.length)continue;const m=Math.max(...ks);if(best[e.n]!=null&&m>best[e.n])r={n:e.n,kg:m,d:w.date,up:m-best[e.n]};if(best[e.n]==null||m>best[e.n])best[e.n]=m}return r}
+function flame(ws){const P=HUB.P,g=P.goal,tw=new Set(ws.map(w=>w.date));const act=k=>tw.has(k)||!!K[k]||(P.ready&&P.sum(k)>=g);
+  let n=0;const d=new Date();if(!act(key(d)))d.setDate(d.getDate()-1);while(act(key(d))&&n<3650){n++;d.setDate(d.getDate()-1)}return n}
+const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
+const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6 11-11-1.4-1.4z"/></svg>';
 function hero(ws,wkDone,nx,L){
   const now=new Date(),h=now.getHours(),tk=key(now);
   $("hHi").textContent=h<5?"God natt":h<10?"God morgen":h<17?"God dag":h<23?"God kveld":"God natt";
   const P=HUB.P,tot=P.sum(tk),g=P.goal,kOn=!!K[tk],tr=ws.some(w=>w.date===tk);
-  $("hRings").innerHTML=ring(52,"var(--A)",wkDone/3)+ring(39,"var(--red)",tot/g)+ring(26,"var(--yolk)",kOn?1:0);
-  $("rT").textContent=Math.min(wkDone,9)+"/3";$("rP").textContent=tot+" g";$("rK").textContent=kOn?"✓":"0/1";
+  $("hRings").innerHTML=ring(52,"var(--B)",wkDone/3)+ring(39,"var(--red)",tot/g)+ring(26,"var(--go)",kOn?1:0);
+  $("rT").textContent=Math.min(wkDone,9)+" av 3";$("rP").textContent=tot+" g";$("rPl").textContent="av "+g+" g protein";
+  $("rK").textContent=kOn?"Tatt":"Ikke tatt";$("rKl").textContent="kreatin i dag";
+  const fl=flame(ws);$("hFlameN").textContent=fl;$("hFlame").classList.toggle("off",!fl);
+  $("hFlame").title=fl?fl+(fl===1?" aktiv dag":" aktive dager")+" på rad: økt, kreatin eller nådd proteinmål":"Ingen aktiv rekke ennå";
   const left=g-tot;
   $("hMsg").textContent=tr?"Sterk innsats i dag. Nå gjør hvile og protein resten.":
     wkDone>=3?"Ukas tre økter er i boks. Nyt hviledagene, du har fortjent dem.":
-    `Neste økt er ${nx} når det passer deg.`+(left>0&&P.ready?` ${left} g protein igjen i dag.`:P.ready?" Protein-målet er nådd i dag!":"");
-  const top=L.reduce((m,e)=>Number(e.kg)>Number(m.kg)?e:m,L[0]||{kg:0}),last=L[L.length-1];
-  if(last&&top.kg-last.kg>=0.5){$("hWin").hidden=false;$("hWinN").textContent="−"+(top.kg-last.kg).toFixed(1).replace(".",",")+" kg";$("hWinT").textContent="ned fra toppen på "+String(top.kg).replace(".",",")+" kg i "+parseD(top.d).toLocaleDateString("nb-NO",{month:"long",year:"numeric"})}
-  else $("hWin").hidden=true;
+    fl>=2?`${fl} dager på rad. Ikke bryt rekka nå!`:
+    left>0&&P.ready?`${left} g protein igjen i dag. Du klarer det.`:"Klar for en ny dag?";
 }
 function badges(ws,L){
   const sess=ws.length,prs=prCount(ws),pb=HUB.P.best(),kb=kBest();
@@ -1077,6 +1185,7 @@ function badges(ws,L){
   $("bCount").textContent=got.length+" av "+D.length;
   $("bGrid").innerHTML=D.map(([v,n,t,c,g,u])=>{const ok=v>=n;return `<div class="bd${ok?"":" lock"}">${medal(c,g)}<b>${esc(t)}</b><span>${ok?"Låst opp":esc((u==="kg"?Math.max(0,v).toFixed(1).replace(".",","):Math.floor(v))+" / "+n+" "+u)}</span></div>`}).join("");
   const nxt=D.filter(d=>d[0]<d[1]).sort((a,b)=>b[0]/b[1]-a[0]/a[1])[0];
+  const hb=$("hB");hb.hidden=!nxt;if(nxt){const pc=Math.max(0,Math.min(nxt[0]/nxt[1],1));hb.innerHTML=medal(nxt[3],nxt[4])+`<div style="flex:1"><b>Nærmeste merke: ${esc(nxt[2])}</b><span>${esc(nxt[5]==="kg"?nf(nxt[1]-nxt[0])+" kg igjen":Math.ceil(nxt[1]-nxt[0])+" "+nxt[5]+" igjen")}</span><div class="bmeter"><i style="width:${(pc*100).toFixed(0)}%;background:${nxt[3]}"></i></div></div>`}
   $("bNext").textContent=nxt?`Nærmest nå: «${nxt[2]}». `+(nxt[5]==="kg"?`${(nxt[1]-nxt[0]).toFixed(1).replace(".",",")} kg igjen.`:`${Math.ceil(nxt[1]-nxt[0])} ${nxt[5]} igjen.`):"Alle merker er låst opp. Rått!";
   // announce a newly earned badge, but never for what was already earned on load
   const names=got.map(d=>d[2]);
@@ -1093,19 +1202,23 @@ function render(){
   const ws=T.workouts,doneToday=ws.filter(w=>w.date===tk);
   const nx=T.nextOkt();
   const m0=new Date(now);m0.setHours(0,0,0,0);m0.setDate(m0.getDate()-((m0.getDay()+6)%7));const wkDone=ws.filter(w=>parseD(w.date)>=m0).length;
-  const names=T.PLAN[nx].map(x=>x.n).join(" · ");
-  $("hT").style.setProperty("--k",`var(--${doneToday.length?doneToday[0].okt:nx})`);
-  $("hT").innerHTML=doneToday.length
-    ?`<div class="hc-h"><h3>Økt ${esc(doneToday.map(w=>w.okt).join(" og "))} er gjort<span class="done-b">✓</span></h3><span class="go">Trening</span></div><p>Neste gang: økt ${esc(nx)}. ${wkDone} av 3 økter denne uka. Godt jobba!</p>`
-    :`<div class="hc-h"><h3>Neste økt: ${esc(nx)}</h3><span class="go">Start økta</span></div><p>${esc(names)}</p><p>${wkDone>=3?"Ukas tre økter er gjort. Økt "+esc(nx)+" venter til neste uke.":wkDone+" av 3 økter denne uka. Økta venter her til du trener, uansett dag."}</p>`;
-  // Protein
-  const tot=P.sum(tk),g=P.goal,pc=Math.min(tot/g,1)*100,left=g-tot;
-  $("hP").innerHTML=`<div class="hc-h"><h3>Protein</h3><span class="go">Legg til</span></div><div class="bigl">${tot}<small> av ${g} g</small></div><div class="meter${tot>=g?" hit":""}"><i style="width:${pc}%"></i></div><p>${!P.ready?"Henter loggen …":left<=0?"Dagens mål er nådd!":left+" g igjen i dag."}</p>`;
+  const done=doneToday.length>0,ko=done?doneToday[0].okt:nx,nEx=T.PLAN[nx].length,ups=T.ups?T.ups(nx):0;
+  const hT=$("hT");hT.style.setProperty("--k",`var(--${ko})`);hT.classList.toggle("dark",!done&&ko==="C");hT.classList.toggle("done",done);
+  hT.innerHTML=done
+    ?`<div><small>Dagens økt er gjort</small><b>Økt ${esc(doneToday.map(w=>w.okt).join(" og "))} ✓</b><span class="d">Neste gang: økt ${esc(nx)} · ${wkDone} av 3 denne uka</span></div><i>${CHECK}</i>`
+    :`<div><small>${wkDone>=3?"Neste uke":"Neste økt · venter på deg"}</small><b>Økt ${esc(nx)}</b><span class="d">${nEx} øvelser${ups?` · ${ups} ${ups===1?"vekt går":"vekter går"} opp`:""}</span></div><i>${PLAY}</i>`;
+  hT.setAttribute("aria-label",done?"Dagens økt er gjort. Gå til trening":"Start økt "+nx);
+  const tot=P.sum(tk),g=P.goal;
   // Vekt
   const L=V.list();
-  if(!L.length)$("hV").innerHTML=`<div class="hc-h"><h3>Vekt</h3><span class="go">Før vekt</span></div><p>Ingen veiinger ennå. Før vekta eller importer fra Withings.</p>`;
-  else{const l=L[L.length-1],t=parseD(l.d),c=new Date(t);c.setDate(t.getDate()-30);const ref=L.filter(e=>parseD(e.d)<=c).pop()||L[0];
-    $("hV").innerHTML=`<div class="hc-h"><h3>Vekt</h3><span class="go">${l.d===tk?"Se kurven":"Før dagens vekt"}</span></div><div class="bigl">${esc(nf(l.kg))}<small> kg</small></div><p>${l.d===tk?"Veid i dag":"Sist veid "+esc(t.toLocaleDateString("nb-NO",{day:"numeric",month:"short"}))}${ref!==l?" · "+esc(sgn(l.kg-ref.kg))+" siste 30 dager":""}</p>`}
+  if(!L.length)$("hV").innerHTML=`<small>Vekt</small><b>–</b><em style="color:var(--mut)">Før vekta</em>`;
+  else{const l=L[L.length-1],t=parseD(l.d),y0=L.find(e=>parseD(e.d).getFullYear()===t.getFullYear());
+    let ref=y0&&y0!==l?y0:null,lab="siden nyttår";
+    if(!ref){const c=new Date(t);c.setDate(t.getDate()-30);ref=L.filter(e=>parseD(e.d)<=c).pop()||(L[0]!==l?L[0]:null);lab="siste 30 d"}
+    const df=ref?l.kg-ref.kg:null;
+    $("hV").innerHTML=`<small>Vekt${l.d===tk?" i dag":", "+esc(t.toLocaleDateString("nb-NO",{day:"numeric",month:"short"}))}</small><b>${esc(nf(l.kg))} <span>kg</span></b>`+(df!=null?`<em style="color:${df<=0?"var(--go)":"var(--A)"}">${esc(sgn(df))} ${lab}</em>`:"")}
+  const pr=lastPR(ws);
+  $("hR").innerHTML=pr?`<small>Siste rekord</small><b>${esc(nf(pr.kg,pr.kg%1?1:0))} <span>kg</span></b><em style="color:var(--C)">${esc(pr.n)}</em>`:`<small>Siste rekord</small><b>–</b><em style="color:var(--mut)">Løft mer enn sist</em>`;
   // Uke
   const mon=new Date(now);mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
   const wk=off=>{const a=new Date(mon);a.setDate(a.getDate()+7*off);const b=new Date(a);b.setDate(a.getDate()+7);
@@ -1214,7 +1327,7 @@ function sbCollection(sb,uid){
   $("impBtn").addEventListener("click",()=>{$("impWrap").hidden=!$("impWrap").hidden;if(!$("impWrap").hidden)$("impBox").focus()});
   $("impGo").addEventListener("click",async()=>{
     let j;try{j=JSON.parse($("impBox").value)}catch(e){$("impMsg").textContent="Teksten er ikke gyldige data. Kopier på nytt fra Claude-appen.";return}
-    const docs=(j&&Array.isArray(j.docs)?j.docs:[]).filter(d=>d&&typeof d.id==="string"&&/^(w\d+|d-\d{4}-\d{2}-\d{2}|v-\d{4}-\d{2}-\d{2}|settings|vimport|kreatin)$/.test(d.id)&&d.data&&typeof d.data==="object");
+    const docs=(j&&Array.isArray(j.docs)?j.docs:[]).filter(d=>d&&typeof d.id==="string"&&/^(w\d+|d-\d{4}-\d{2}-\d{2}|v-\d{4}-\d{2}-\d{2}|settings|vimport|kreatin|vmaal)$/.test(d.id)&&d.data&&typeof d.data==="object");
     if(!docs.length){$("impMsg").textContent="Fant ingen data i teksten.";return}
     const {data:{session:s2}}=await sb.auth.getSession();if(!s2){$("impMsg").textContent="Du er ikke logget inn.";return}
     $("impMsg").textContent=`Importerer ${docs.length} dokumenter …`;
