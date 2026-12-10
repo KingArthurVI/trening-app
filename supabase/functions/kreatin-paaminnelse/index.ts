@@ -4,8 +4,13 @@
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
+// Nøklene ligger i tabellen public.app_secrets (RLS på, ingen tilgang for appen), og bare
+// service-rollen her kan lese dem.
 Deno.serve(async (req) => {
-  if (req.headers.get("x-cron-secret") !== Deno.env.get("CRON_SECRET")) {
+  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const { data: sec } = await sb.from("app_secrets").select("name,value");
+  const S = Object.fromEntries((sec ?? []).map((r) => [r.name, r.value]));
+  if (!S.CRON_SECRET || req.headers.get("x-cron-secret") !== S.CRON_SECRET) {
     return new Response("Ikke tilgang", { status: 401 });
   }
   const test = new URL(req.url).searchParams.get("test") === "1";
@@ -19,10 +24,9 @@ Deno.serve(async (req) => {
 
   webpush.setVapidDetails(
     "https://kingarthurvi.github.io/trening-app/",
-    Deno.env.get("VAPID_PUBLIC_KEY")!,
-    Deno.env.get("VAPID_PRIVATE_KEY")!,
+    S.VAPID_PUBLIC_KEY,
+    S.VAPID_PRIVATE_KEY,
   );
-  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
   const { data: subs, error } = await sb.from("docs").select("user_id,id,data").like("id", "push-%");
   if (error) return Response.json({ error: error.message }, { status: 500 });
