@@ -113,7 +113,7 @@ function sbCollection(sb,uid){
   HUB.sb=sb;
   const start=session=>{
     if(HUB.started)return;HUB.started=true;$("login").hidden=true;
-    const uid=session.user.id;$("whoEmail").textContent=session.user.email||"";HUB.uid=uid;setTimeout(()=>HUB.onUser&&HUB.onUser(),0);
+    const uid=session.user.id;$("whoEmail").textContent=session.user.email||"";HUB.uid=uid;setTimeout(()=>(HUB.userFns||[]).forEach(f=>{try{f()}catch(e){console.error(e)}}),0);
     HUB.col=sbCollection(sb,uid);HUB.mode="db";let first=true;
     const slow=setTimeout(()=>{if(first){HUB.onSlow&&HUB.onSlow()}},10000);
     const fb=setTimeout(()=>{if(first)for(const f of HUB.subs.slice(1))try{f(null,true)}catch(e){}},10000);

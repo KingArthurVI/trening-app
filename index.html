@@ -155,6 +155,12 @@ button{cursor:pointer}
 .bd span{font-size:12px;color:var(--mut)}
 .bd.lock{opacity:.55}
 .bd.lock svg{filter:grayscale(1)}
+.krem{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.krem[hidden]{display:none}
+.krem-b{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:14px;color:var(--mut)}
+.krem-b svg{width:18px;height:18px}
+.krem-b[aria-pressed=true]{border-color:var(--C);color:var(--C);background:color-mix(in srgb,var(--C) 10%,var(--bg))}
+.krem .hint{font-size:13px;color:var(--mut)}
 .kbtn.just{animation:pop .35s cubic-bezier(.2,.9,.3,1.4)}
 </style>
 <div class="wrap">
@@ -180,6 +186,7 @@ button{cursor:pointer}
     <div class="hc-h"><h3>Kreatin</h3><span class="ks" id="kStreak"></span></div>
     <div class="krow"><button class="kbtn" id="kBtn" aria-pressed="false">Ta kreatin i dag</button><div class="kdots" id="kDots" aria-label="Kreatin siste 7 dager"></div></div>
     <p id="kTxt">3–5 g hver dag, også på hviledager. Tidspunktet spiller liten rolle.</p>
+    <div class="krem" id="kRemRow" hidden><button class="krem-b" id="kRem" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span id="kRemT">Minn meg på det kl. 21</span></button><span class="hint" id="kRemM"></span></div>
   </div>
   <a class="nextb" href="#merker" id="hB"></a>
   <section class="badges" id="merker">
@@ -1385,6 +1392,27 @@ $("expBtn").addEventListener("click",async()=>{
   try{await navigator.clipboard.writeText(txt);$("expBox").hidden=true;$("dataTxt").textContent=`Kopiert! ${docs.length} dokumenter ligger nå i utklippstavla. Lagre dem et trygt sted som backup.`}
   catch(e){$("expBox").hidden=false;$("expBox").select();$("dataTxt").textContent="Kunne ikke kopiere automatisk. Merk all teksten under og kopier den selv."}
 });
+// ---- Kreatin-påminnelse kl. 21 (web push, only in the full-screen app) ----
+const pushId=ep=>{let h=5381;for(let i=0;i<ep.length;i++)h=((h*33)^ep.charCodeAt(i))>>>0;return "push-"+h.toString(36)+ep.length.toString(36)};
+const b64u=s=>{const p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+function remShow(on,msg){$("kRem").setAttribute("aria-pressed",on);$("kRemT").textContent=on?"Påminnelse kl. 21 er på":"Minn meg på det kl. 21";$("kRemM").textContent=msg||(on?"Du får et varsel hvis du ikke har krysset av innen kl. 21.":"")}
+async function remReg(){return navigator.serviceWorker.ready}
+(HUB.userFns=HUB.userFns||[]).push(async()=>{
+  const C=window.TK_CONFIG||{};if(!C.vapid||!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)||!HUB.col)return;
+  $("kRemRow").hidden=false;
+  try{const r=await remReg(),sub=await r.pushManager.getSubscription();const has=sub&&(HUB.lastDocs||[]).some(d=>d.id===pushId(sub.endpoint));remShow(!!sub&&Notification.permission==="granted"&&(has||!HUB.lastDocs))}catch(e){remShow(false)}
+});
+$("kRem").addEventListener("click",async()=>{
+  const C=window.TK_CONFIG||{},b=$("kRem");if(b.disabled)return;b.disabled=true;
+  try{const r=await remReg();let sub=await r.pushManager.getSubscription();
+    if(b.getAttribute("aria-pressed")==="true"){if(sub){await HUB.col.doc(pushId(sub.endpoint)).delete().catch(()=>{});await sub.unsubscribe()}remShow(false,"Påminnelsen er slått av.");return}
+    const perm=await Notification.requestPermission();
+    if(perm!=="granted"){remShow(false,"Varsler er blokkert. Slå dem på for appen i telefonens innstillinger, og prøv igjen.");return}
+    if(!sub)sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(C.vapid)});
+    await HUB.col.doc(pushId(sub.endpoint)).set({sub:sub.toJSON(),kind:"kreatin21",t:Date.now(),ua:navigator.userAgent.slice(0,120)});
+    remShow(true)}
+  catch(e){remShow(false,"Fikk ikke slått på varsler her. Åpne appen fra hjemskjermen og prøv igjen.")}
+  finally{b.disabled=false}});
 HUB.home=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(render)};
 HUB.home();
 setInterval(HUB.home,60000);
@@ -1459,7 +1487,7 @@ async function moveFromServer(){
   let moved=0;for(const f of files){const path=HUB.uid+"/"+f.name;const r=await st.download(path);if(r.error||!r.data)continue;
     await putP({id:f.name.replace(/\.jpg$/,""),d:f.name.slice(0,10),blob:r.data,t:Date.now()});const rm=await st.remove([path]);if(!rm.error)moved++}
   if(moved){$("phMsg").textContent=`${moved} ${moved===1?"bilde":"bilder"} er flyttet fra serveren til denne telefonen.`;await load()}}
-HUB.onUser=()=>{if(!window.indexedDB)return;$("phSec").hidden=false;load().then(()=>moveFromServer()).catch(()=>{$("phMsg").textContent="Fikk ikke åpnet bildelagringen på denne telefonen."})};
+(HUB.userFns=HUB.userFns||[]).push(()=>{if(!window.indexedDB)return;$("phSec").hidden=false;load().then(()=>moveFromServer()).catch(()=>{$("phMsg").textContent="Fikk ikke åpnet bildelagringen på denne telefonen."})});
 }
 </script>
 
@@ -1514,7 +1542,7 @@ function sbCollection(sb,uid){
   HUB.sb=sb;
   const start=session=>{
     if(HUB.started)return;HUB.started=true;$("login").hidden=true;
-    const uid=session.user.id;$("whoEmail").textContent=session.user.email||"";HUB.uid=uid;setTimeout(()=>HUB.onUser&&HUB.onUser(),0);
+    const uid=session.user.id;$("whoEmail").textContent=session.user.email||"";HUB.uid=uid;setTimeout(()=>(HUB.userFns||[]).forEach(f=>{try{f()}catch(e){console.error(e)}}),0);
     HUB.col=sbCollection(sb,uid);HUB.mode="db";let first=true;
     const slow=setTimeout(()=>{if(first){HUB.onSlow&&HUB.onSlow()}},10000);
     const fb=setTimeout(()=>{if(first)for(const f of HUB.subs.slice(1))try{f(null,true)}catch(e){}},10000);
