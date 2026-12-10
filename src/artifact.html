@@ -496,6 +496,7 @@ form.own input[type=number]{flex:0 1 110px}
 .vlist .k{font:700 20px "Barlow Condensed",sans-serif;white-space:nowrap}
 .vlist .s{font-size:13px;color:var(--mut);white-space:nowrap}
 .psec-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.psec-h .vbtn,.psec-h .ppill{white-space:nowrap}.psec-h h2{margin:0!important}
+.phwarn{margin:0 0 8px;font-size:13px;line-height:1.45;color:#E8D9B0;background:#221D12;border:1px solid #4A3A14;border-radius:12px;padding:10px 12px}.phwarn b{color:var(--C)}
 .cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cmp figure{margin:0;background:var(--card);border-radius:16px;overflow:hidden}
 .cmp img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#000}
@@ -545,8 +546,9 @@ form.own input[type=number]{flex:0 1 110px}
   </section>
 
   <section class="vsec" id="phSec" hidden>
-    <div class="psec-h"><h2>Fremgangsbilder</h2><span style="display:flex;gap:6px"><button class="ppill" id="phEdit" aria-pressed="false" hidden>Rediger</button><label class="vbtn" style="display:inline-flex;align-items:center;cursor:pointer">+ Bilde<input type="file" id="phFile" accept="image/*" hidden></label></span></div>
-    <p class="hint" id="phMsg">Ta et bilde i samme lys og samme positur hver gang, for eksempel hver fjerde uke. Bildene er private og bare du ser dem.</p>
+    <div class="psec-h"><h2>Fremgangsbilder</h2><span style="display:flex;gap:6px"><button class="ppill" id="phSave" hidden>Lagre kopi</button><button class="ppill" id="phEdit" aria-pressed="false" hidden>Rediger</button><label class="vbtn" style="display:inline-flex;align-items:center;cursor:pointer">+ Bilde<input type="file" id="phFile" accept="image/*" multiple hidden></label></span></div>
+    <p class="phwarn"><b>Bildene lagres bare på denne telefonen</b>, ikke på kontoen. De blir borte hvis du sletter nettleserdata, avinstallerer appen eller bytter telefon. Trykk «Lagre kopi» innimellom og legg dem i Google Foto eller Drive. For å hente dem tilbake velger du dem med «+ Bilde».</p>
+    <p class="hint" id="phMsg">Ta et bilde i samme lys og samme positur hver gang, for eksempel hver fjerde uke.</p>
     <div class="cmp" id="phCmp" hidden><figure><img id="phA" alt=""><figcaption id="phAc"></figcaption></figure><figure><img id="phB" alt=""><figcaption id="phBc"></figcaption></figure></div>
     <p class="hint" id="phDiff"></p>
     <div class="phgrid" id="phGrid"></div>
@@ -1353,29 +1355,30 @@ setInterval(HUB.home,60000);
 
 <script>
 {
-// ---- Fremgangsbilder (only in the full-screen app, with private Supabase Storage) ----
+// ---- Fremgangsbilder: stored only on this phone, in IndexedDB, never uploaded ----
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const nf=v=>Number(v).toFixed(1).replace(".",",");
-const BK="bilder";let PH=[],sel=[],phEdit=false,busy=false;
+const pad=n=>String(n).padStart(2,"0");
+let PH=[],sel=[],phEdit=false,busy=false,urls={};
 const pD=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const fD=s=>pD(s).toLocaleDateString("nb-NO",{day:"numeric",month:"short",year:"numeric"});
 function kgOn(d){const L=HUB.V?HUB.V.list():[];let best=null,bd=1e9;for(const e of L){const dd=Math.abs(pD(e.d)-pD(d))/864e5;if(dd<bd&&dd<=7){bd=dd;best=e}}return best?Number(best.kg):null}
+let dbp=null;
+const idb=()=>dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open("tk-bilder",1);r.onupgradeneeded=()=>r.result.createObjectStore("bilder",{keyPath:"id"});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+const tx=async(mode,fn)=>{const db=await idb();return new Promise((res,rej)=>{const t=db.transaction("bilder",mode),st=t.objectStore("bilder");const out=fn(st);t.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);t.onerror=()=>rej(t.error)})};
+const putP=rec=>tx("readwrite",st=>st.put(rec)),delP=id=>tx("readwrite",st=>st.delete(id)),allP=()=>tx("readonly",st=>st.getAll());
 async function load(){
-  const st=HUB.sb.storage.from(BK);
-  const {data,error}=await st.list(HUB.uid,{limit:500,sortBy:{column:"name",order:"asc"}});
-  if(error){$("phMsg").textContent=/not.?found/i.test(error.message||"")?"Bildelagringen er ikke satt opp ennå. Kjør SQL-en du fikk i chatten, så virker det.":"Fikk ikke hentet bildene: "+(error.message||error);return}
-  const files=(data||[]).filter(f=>/^\d{4}-\d{2}-\d{2}_\d+\.jpg$/.test(f.name));
-  const paths=files.map(f=>HUB.uid+"/"+f.name);
-  let urls={};if(paths.length){const r=await st.createSignedUrls(paths,3600*6);for(const u of (r.data||[]))if(u&&u.signedUrl)urls[u.path]=u.signedUrl}
-  PH=files.map(f=>({p:HUB.uid+"/"+f.name,d:f.name.slice(0,10),u:urls[HUB.uid+"/"+f.name]})).filter(x=>x.u);
+  const rows=(await allP()).filter(r=>r&&r.blob&&/^\d{4}-\d{2}-\d{2}$/.test(r.d)).sort((a,b)=>(a.d+a.id).localeCompare(b.d+b.id));
+  for(const k of Object.keys(urls))if(!rows.some(r=>r.id===k)){URL.revokeObjectURL(urls[k]);delete urls[k]}
+  PH=rows.map(r=>({p:r.id,d:r.d,blob:r.blob,u:urls[r.id]||(urls[r.id]=URL.createObjectURL(r.blob))}));
   if(sel.length!==2||!sel.every(p=>PH.some(x=>x.p===p)))sel=PH.length>=2?[PH[0].p,PH[PH.length-1].p]:PH.length?[PH[0].p]:[];
   draw()}
 function draw(){
-  $("phEdit").hidden=!PH.length;$("phGrid").classList.toggle("edit",phEdit);$("phEdit").textContent=phEdit?"Ferdig":"Rediger";$("phEdit").setAttribute("aria-pressed",phEdit);
-  $("phGrid").innerHTML=PH.map(x=>{const k=sel.indexOf(x.p),o=sel.map(p=>PH.find(y=>y.p===p)).filter(Boolean).sort((a,b)=>a.d.localeCompare(b.d)),lab=k<0?"":o.length===2?(o[0].p===x.p?"Før":"Etter"):"";
-    return `<button data-p="${esc(x.p)}" class="${k<0?"":"sel"}" aria-label="${phEdit?"Slett bilde fra ":"Velg bilde fra "}${esc(fD(x.d))}"><img src="${esc(x.u)}" alt="" loading="lazy">${lab?`<i>${lab}</i>`:""}<span>${esc(pD(x.d).toLocaleDateString("nb-NO",{day:"numeric",month:"short"}))}</span></button>`}).join("");
+  $("phEdit").hidden=!PH.length;$("phSave").hidden=!PH.length;$("phGrid").classList.toggle("edit",phEdit);$("phEdit").textContent=phEdit?"Ferdig":"Rediger";$("phEdit").setAttribute("aria-pressed",phEdit);
   const o=sel.map(p=>PH.find(y=>y.p===p)).filter(Boolean).sort((a,b)=>a.d.localeCompare(b.d));
+  $("phGrid").innerHTML=PH.map(x=>{const k=sel.indexOf(x.p),lab=k<0||o.length<2?"":(o[0].p===x.p?"Før":"Etter");
+    return `<button data-p="${esc(x.p)}" class="${k<0?"":"sel"}" aria-label="${phEdit?"Slett bilde fra ":"Velg bilde fra "}${esc(fD(x.d))}"><img src="${esc(x.u)}" alt="" loading="lazy">${lab?`<i>${lab}</i>`:""}<span>${esc(pD(x.d).toLocaleDateString("nb-NO",{day:"numeric",month:"short"}))}</span></button>`}).join("");
   $("phCmp").hidden=o.length<1;$("phDiff").textContent="";
   if(o.length){const [a,b]=o.length===2?o:[o[0],null];
     const cap=(x,t)=>{const k=kgOn(x.d);return `<b>${t}</b>${esc(fD(x.d))}${k?" · "+nf(k)+" kg":""}`};
@@ -1389,19 +1392,36 @@ async function shrink(file){
   let src;try{src=await createImageBitmap(file,{imageOrientation:"from-image"})}catch(e){src=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)})}
   const w=src.width,h=src.height,sc=Math.min(1,1280/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*sc);c.height=Math.round(h*sc);
   c.getContext("2d").drawImage(src,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,"image/jpeg",.85))}
-$("phFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f||busy)return;busy=true;$("phMsg").textContent="Laster opp bildet …";
-  try{const blob=await shrink(f);const dt=new Date(Math.min(f.lastModified||Date.now(),Date.now())),pad=n=>String(n).padStart(2,"0");
-    const d=dt.getFullYear()+"-"+pad(dt.getMonth()+1)+"-"+pad(dt.getDate()),path=HUB.uid+"/"+d+"_"+Date.now()+".jpg";
-    const {error}=await HUB.sb.storage.from(BK).upload(path,blob,{contentType:"image/jpeg",upsert:false});if(error)throw error;
-    $("phMsg").textContent="Bildet er lagret. Bare du kan se det.";sel=[];await load();if(PH.length>=2&&PH.some(x=>x.p===path)){sel=[PH[0].p===path?PH[1].p:PH[0].p,path];draw()}
-    HUB.cheer&&HUB.cheer("Bilde lagret!","Sammenlign med det første når du vil.",false)}
-  catch(err){$("phMsg").textContent=/not.?found/i.test(String(err&&err.message))?"Bildelagringen er ikke satt opp ennå. Kjør SQL-en du fikk i chatten.":"Kunne ikke laste opp bildet. Prøv igjen."}
+// A saved copy is named fremgang-YYYY-MM-DD.jpg, so picking it again restores the right date.
+function dateOf(f){const m=String(f.name||"").match(/(\d{4})-(\d{2})-(\d{2})/);if(m&&+m[2]>=1&&+m[2]<=12)return m[1]+"-"+m[2]+"-"+m[3];const dt=new Date(Math.min(f.lastModified||Date.now(),Date.now()));return dt.getFullYear()+"-"+pad(dt.getMonth()+1)+"-"+pad(dt.getDate())}
+$("phFile").addEventListener("change",async e=>{const fs=[...e.target.files];e.target.value="";if(!fs.length||busy)return;busy=true;$("phMsg").textContent="Lagrer …";
+  let last=null,n=0;
+  try{for(const f of fs){const blob=await shrink(f),d=dateOf(f),id=d+"_"+Date.now()+"_"+n;await putP({id,d,blob,t:Date.now()});last=id;n++}
+    try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(x){}
+    $("phMsg").textContent=n===1?"Bildet er lagret på denne telefonen.":n+" bilder er lagret på denne telefonen.";
+    sel=[];await load();if(PH.length>=2&&n===1){sel=[PH[0].p===last?PH[1].p:PH[0].p,last];draw()}
+    if(n===1)HUB.cheer&&HUB.cheer("Bilde lagret!","Det ligger bare på denne telefonen.",false)}
+  catch(err){$("phMsg").textContent="Kunne ikke lagre bildet. Prøv igjen."}
   busy=false});
 $("phEdit").addEventListener("click",()=>{phEdit=!phEdit;draw()});
 $("phGrid").addEventListener("click",async e=>{const b=e.target.closest("button[data-p]");if(!b)return;const p=b.dataset.p;
-  if(phEdit){const {error}=await HUB.sb.storage.from(BK).remove([p]);if(error){$("phMsg").textContent="Kunne ikke slette bildet.";return}sel=sel.filter(x=>x!==p);PH=PH.filter(x=>x.p!==p);if(!PH.length)phEdit=false;draw();return}
+  if(phEdit){try{await delP(p)}catch(x){$("phMsg").textContent="Kunne ikke slette bildet.";return}sel=sel.filter(x=>x!==p);if(PH.length<=1)phEdit=false;await load();return}
   if(sel.includes(p))sel=sel.filter(x=>x!==p);else sel=[...sel,p].slice(-2);draw()});
-HUB.onUser=()=>{if(!HUB.sb||!HUB.sb.storage||!HUB.uid)return;$("phSec").hidden=false;load().catch(()=>{$("phMsg").textContent="Fikk ikke hentet bildene."})};
+// Back up: share all photos (Google Foto, Drive, e-post …) or download them.
+$("phSave").addEventListener("click",async()=>{if(!PH.length)return;
+  const files=PH.map((x,i)=>new File([x.blob],`fremgang-${x.d}${PH.filter(y=>y.d===x.d).length>1?"-"+(i+1):""}.jpg`,{type:"image/jpeg"}));
+  try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files,title:"Fremgangsbilder"});$("phMsg").textContent="Delt. Lagre dem i Google Foto eller Drive, så har du en kopi.";return}}catch(err){if(err&&err.name==="AbortError")return}
+  for(const f of files){const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();await new Promise(r=>setTimeout(r,300))}
+  $("phMsg").textContent=`${files.length} bilder lastet ned. Ta vare på dem et trygt sted.`});
+// Photos uploaded to Supabase by the earlier version move to this phone, and are then removed from the server.
+async function moveFromServer(){
+  if(!HUB.sb||!HUB.sb.storage||!HUB.uid)return;const st=HUB.sb.storage.from("bilder");
+  const {data,error}=await st.list(HUB.uid,{limit:500});if(error||!data||!data.length)return;
+  const files=data.filter(f=>/^\d{4}-\d{2}-\d{2}_\d+\.jpg$/.test(f.name));if(!files.length)return;
+  let moved=0;for(const f of files){const path=HUB.uid+"/"+f.name;const r=await st.download(path);if(r.error||!r.data)continue;
+    await putP({id:f.name.replace(/\.jpg$/,""),d:f.name.slice(0,10),blob:r.data,t:Date.now()});const rm=await st.remove([path]);if(!rm.error)moved++}
+  if(moved){$("phMsg").textContent=`${moved} ${moved===1?"bilde":"bilder"} er flyttet fra serveren til denne telefonen.`;await load()}}
+HUB.onUser=()=>{if(!window.indexedDB)return;$("phSec").hidden=false;load().then(()=>moveFromServer()).catch(()=>{$("phMsg").textContent="Fikk ikke åpnet bildelagringen på denne telefonen."})};
 }
 </script>
 
