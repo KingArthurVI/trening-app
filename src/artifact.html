@@ -70,6 +70,30 @@ button{cursor:pointer}
 .cta.dark{color:#141414}.cta.dark i{background:#141414}.cta.dark i svg{fill:var(--k)}
 .cta.done{background:#13261B;border:1.5px solid #2E8B57;color:var(--ink)}
 .cta.done i{background:var(--go)}.cta.done i svg{fill:#0E1014}
+.wkc{margin-top:14px;border-radius:24px;padding:16px 18px;background:linear-gradient(135deg,#1C2540,#171A21 60%);border:1px solid #2C3A66}
+.wkc[hidden]{display:none}
+.wkc-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.wkc-h small{font-size:13px;color:var(--mut)}.wkc-h h3{font:700 28px/1.05 "Barlow Condensed",sans-serif;margin:0}
+.wkc-h .info{width:36px;height:36px;font-size:14px}
+.wkc-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.wkc-g div{background:rgba(255,255,255,.04);border-radius:14px;padding:10px 12px}
+.wkc-g b{display:block;font:700 26px/1.1 "Barlow Condensed",sans-serif}.wkc-g span{font-size:12px;color:var(--mut)}
+.wkc p{margin:10px 0 0;font-size:14px;color:#C9CDD4}
+.vk{margin-top:12px;background:var(--card);border-radius:20px;padding:14px 16px}
+.vk[hidden],#vkJoin[hidden],#vkOwn[hidden]{display:none}
+.vk-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.vk-h h3{font:700 22px/1.1 "Barlow Condensed",sans-serif;margin:0}
+.vkb{list-style:none;margin:10px 0 0;padding:0}
+.vkb li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.vkb li:first-child{border-top:0}
+.vkb .r{font:700 20px "Barlow Condensed",sans-serif;color:var(--mut);text-align:center}
+.vkb li.top .r{color:var(--C)}
+.vkb .n{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vkb .n small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.vkb .s{font:700 24px/1 "Barlow Condensed",sans-serif;text-align:right}.vkb .s small{display:block;font:400 11px Barlow,sans-serif;color:var(--mut)}
+.vkb li.me .n{color:var(--B)}
+.vkf{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);margin-top:10px}
+.vk input{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);font-size:16px}
+.vkr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+#vkIn{width:96px;text-transform:uppercase;letter-spacing:.1em;font-weight:700}
 .minis{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .mini{background:var(--card);border-radius:20px;padding:14px;text-decoration:none;color:var(--ink)}
 .mini small{display:block;font-size:13px;color:var(--mut)}
@@ -135,6 +159,11 @@ button{cursor:pointer}
     <span class="flame" id="hFlame" title="Aktive dager på rad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 1 1 2 2 3 2 0-2-1-4 0-6z"/></svg><b id="hFlameN">0</b></span>
   </header>
   <p class="hmsg" id="hMsg"></p>
+  <section class="wkc" id="hWkC" hidden aria-labelledby="hWkT">
+    <div class="wkc-h"><div><small id="hWkS"></small><h3 id="hWkT">Uka di</h3></div><button class="info" id="hWkX" aria-label="Skjul oppsummeringen">✕</button></div>
+    <div class="wkc-g" id="hWkG"></div>
+    <p id="hWkP"></p>
+  </section>
   <section class="ringc">
     <svg viewBox="0 0 120 120" id="hRings" aria-hidden="true"></svg>
     <ul class="rleg">
@@ -144,6 +173,17 @@ button{cursor:pointer}
     </ul>
   </section>
   <a class="cta" href="#trening" id="hT"></a>
+  <section class="vk" id="vk" hidden>
+    <div class="vk-h"><h3>Vennekamp</h3><span class="hint" id="vkCode"></span></div>
+    <div id="vkBoard"></div>
+    <div id="vkJoin" hidden>
+      <p class="hint">Konkurrer med vennene dine om flest økter denne uka. Bare antall økter, kreatin-rekke og proteindager deles, ikke vekt, mat eller bilder.</p>
+      <label class="vkf">Navnet ditt i gruppa<input id="vkName" maxlength="24" placeholder="f.eks. John" autocomplete="nickname"></label>
+      <div class="vkr"><button class="vbtn" id="vkNew">Lag ny gruppe</button><span class="hint">eller</span><input id="vkIn" maxlength="6" placeholder="KODE" autocapitalize="characters" aria-label="Gruppekode"><button class="vbtn ghost" id="vkGo">Bli med</button></div>
+    </div>
+    <p class="hint" id="vkMsg"></p>
+    <div class="vkr" id="vkOwn" hidden><button class="lnk" id="vkShare">Del koden</button><button class="lnk" id="vkLeave">Forlat gruppa</button></div>
+  </section>
   <div class="minis">
     <a class="mini" href="#vekt" id="hV"></a>
     <a class="mini" href="#trening" id="hR"></a>
@@ -1344,7 +1384,7 @@ function render(){
     `<tr><td>Protein-mål nådd</td><td><b>${w0.hit}</b> av ${w0.cnt} d</td><td class="mt">${w1.hit} av 7 d</td></tr>`+
     `<tr><td>Kreatin tatt</td><td><b>${kw(w0)}</b> av ${w0.cnt} d</td><td class="mt">${kw(w1)} av 7 d</td></tr>`+
     `<tr><td>Snittvekt</td><td><b>${w0.avg!=null?esc(nf(w0.avg)):"–"}</b>${w0.avg!=null?" kg":""}${dAvg(w0,w1)}</td><td class="mt">${w1.avg!=null?esc(nf(w1.avg))+" kg":"–"}${dAvg(w1,w2)}</td></tr>`;
-  hero(ws,wkDone,nx,L);badges(ws,L);
+  hero(ws,wkDone,nx,L);badges(ws,L);renderWeek(ws,L);if(VK.on&&VK.mine){vkDraw();clearTimeout(VK.t);VK.t=setTimeout(()=>vkPush().catch(()=>{}),1500)}
 }
 $("expBtn").addEventListener("click",async()=>{
   const docs=(HUB.lastDocs||[]).map(d=>{const {id,...data}=d;return {id,data}});
@@ -1375,6 +1415,66 @@ $("kRem").addEventListener("click",async()=>{
     remShow(true)}
   catch(e){remShow(false,"Fikk ikke slått på varsler her. Åpne appen fra hjemskjermen og prøv igjen.")}
   finally{b.disabled=false}});
+// ---- Ukesoppsummering: søndag for uka som går, mandag for uka som var ----
+function weekSum(ws,L){
+  const now=new Date(),dow=now.getDay();if(dow!==0&&dow!==1)return null;
+  const a=new Date(now);a.setHours(0,0,0,0);a.setDate(a.getDate()-((a.getDay()+6)%7)-(dow===1?7:0));const b=new Date(a);b.setDate(a.getDate()+7);
+  const wk=key(a);let hide=null;try{hide=localStorage.getItem("ukesum.skjult")}catch(e){}if(hide===wk)return null;
+  const inW=d=>{const x=parseD(d);return x>=a&&x<b};
+  const sess=ws.filter(w=>inW(w.date));
+  const P=HUB.P;let pt=0,pn=0,hit=0;for(let i=0;i<7;i++){const d=new Date(a);d.setDate(a.getDate()+i);if(d>now)break;const v=P.sum(key(d));if(v>0){pt+=v;pn++}if(v>=P.goal)hit++}
+  const inL=L.filter(e=>inW(e.d)),before=L.filter(e=>parseD(e.d)<a).pop();
+  const dk=inL.length&&before?Number(inL[inL.length-1].kg)-Number(before.kg):null;
+  const best={},prs=[];for(const w of ws.slice().sort((x,y)=>(x.date+x.at).localeCompare(y.date+y.at)))for(const e of (w.ex||[])){const ks=kgsOf(e).filter(v=>v!=null);if(!ks.length)continue;const m=Math.max(...ks);if(best[e.n]!=null&&m>best[e.n]&&inW(w.date))prs.push(e.n);if(best[e.n]==null||m>best[e.n])best[e.n]=m}
+  let kd=0;for(let i=0;i<7;i++){const d=new Date(a);d.setDate(a.getDate()+i);if(K[key(d)])kd++}
+  return {wk,last:dow===1,a,sess:sess.length,pavg:pn?Math.round(pt/pn):null,hit,dk,prs:[...new Set(prs)],kd}}
+function renderWeek(ws,L){
+  const W=weekSum(ws,L),c=$("hWkC");c.hidden=!W;if(!W)return;
+  const b=new Date(W.a);b.setDate(b.getDate()+6);const f=d=>d.toLocaleDateString("nb-NO",{day:"numeric",month:"short"});
+  $("hWkS").textContent=f(W.a)+" – "+f(b);$("hWkT").textContent=W.last?"Forrige uke":"Uka di";
+  $("hWkG").innerHTML=`<div><b>${W.sess} av 3</b><span>økter</span></div><div><b>${W.pavg!=null?W.pavg+" g":"–"}</b><span>snitt protein per dag</span></div>`+
+    `<div><b style="color:${W.dk==null?"inherit":W.dk<=0?"var(--go)":"var(--A)"}">${W.dk==null?"–":esc(sgn(W.dk))}</b><span>vektendring</span></div><div><b style="color:var(--C)">${W.prs.length}</b><span>${W.prs.length===1?"ny rekord":"nye rekorder"}</span></div>`;
+  $("hWkP").textContent=(W.sess>=3?"Alle tre øktene er gjort. Sterk uke! ":W.sess?`${W.sess} ${W.sess===1?"økt":"økter"} er i boks. `:"Ingen økter denne uka. Ny sjanse fra mandag. ")+
+    (W.prs.length?"Rekord i "+W.prs.slice(0,3).join(", ")+". ":"")+`Kreatin ${W.kd} av 7 dager, proteinmålet nådd ${W.hit} ${W.hit===1?"dag":"dager"}.`}
+$("hWkX").addEventListener("click",()=>{const W=weekSum(HUB.T.workouts,HUB.V.list());if(W)try{localStorage.setItem("ukesum.skjult",W.wk)}catch(e){}$("hWkC").hidden=true});
+
+// ---- Vennekamp: a group code shared with friends; only a few counts are shared ----
+const VK={on:false,mine:null,rows:[],sent:""};
+const vkWeek=()=>{const a=new Date();a.setHours(0,0,0,0);a.setDate(a.getDate()-((a.getDay()+6)%7));return key(a)};
+function vkStats(){const ws=HUB.T?HUB.T.workouts:[],wk=vkWeek(),a=parseD(wk),P=HUB.P;
+  let pd=0,kd=0;for(let i=0;i<7;i++){const d=new Date(a);d.setDate(a.getDate()+i);if(d>new Date())break;if(P&&P.ready&&P.sum(key(d))>=P.goal)pd++;if(K[key(d)])kd++}
+  return {week_start:wk,sessions:Math.min(21,ws.filter(w=>parseD(w.date)>=a).length),kreatin_streak:kStreak(),kreatin_week:kd,protein_days:pd}}
+async function vkLoad(){
+  const sb=HUB.sb,{data:m,error}=await sb.from("group_members").select("code,display_name").eq("user_id",HUB.uid);
+  if(error){$("vkMsg").textContent=/does not exist|relation|schema cache/i.test(error.message||"")?"Vennekamp er ikke klar i databasen ennå.":"Fikk ikke hentet vennekampen.";$("vkJoin").hidden=true;return}
+  VK.mine=m&&m[0]?m[0]:null;
+  if(VK.mine){const {data:rows}=await sb.from("group_members").select("user_id,display_name,week_start,sessions,kreatin_streak,kreatin_week,protein_days").eq("code",VK.mine.code);VK.rows=rows||[];
+    const {data:g}=await sb.from("groups").select("name").eq("code",VK.mine.code);VK.name=g&&g[0]?g[0].name:""}
+  vkDraw();vkPush()}
+function vkDraw(){
+  $("vkJoin").hidden=!!VK.mine;$("vkOwn").hidden=!VK.mine;$("vkCode").textContent=VK.mine?"Kode "+VK.mine.code:"";
+  if(!VK.mine){$("vkBoard").innerHTML="";return}
+  const wk=vkWeek(),me=vkStats();
+  const rows=VK.rows.map(r=>r.user_id===HUB.uid?{...r,...me}:r).map(r=>{const cur=r.week_start===wk;return {...r,s:cur?r.sessions:0,pd:cur?r.protein_days:0,kw:cur?r.kreatin_week:0}})
+    .sort((x,y)=>y.s-x.s||y.kreatin_streak-x.kreatin_streak||y.pd-x.pd||String(x.display_name).localeCompare(String(y.display_name)));
+  $("vkBoard").innerHTML=`<ol class="vkb">${rows.map((r,i)=>`<li class="${i===0&&r.s>0?"top ":""}${r.user_id===HUB.uid?"me":""}"><span class="r">${i===0&&r.s>0?"🏆":i+1}</span><span class="n">${esc(r.display_name)}<small>Kreatin ${r.kreatin_streak} ${r.kreatin_streak===1?"dag":"dager"} på rad · protein ${r.pd} av 7</small></span><span class="s">${r.s}<small>økter</small></span></li>`).join("")}</ol>`+(rows.length<2?`<p class="hint">Del koden <b>${esc(VK.mine.code)}</b> med vennene dine, så dukker de opp her.</p>`:"")}
+async function vkPush(){if(!VK.mine)return;const st=vkStats(),j=JSON.stringify(st);if(j===VK.sent)return;VK.sent=j;
+  const {error}=await HUB.sb.from("group_members").update({...st,updated_at:new Date().toISOString()}).eq("code",VK.mine.code).eq("user_id",HUB.uid);if(error)VK.sent=""}
+function vkName(){const n=$("vkName").value.trim();if(!n){$("vkName").focus();$("vkMsg").textContent="Skriv navnet ditt først.";return null}try{localStorage.setItem("vk.navn",n)}catch(e){}return n.slice(0,24)}
+async function vkJoinCode(code,name){const {error}=await HUB.sb.from("group_members").insert({code,display_name:name,...vkStats()});
+  if(error){$("vkMsg").textContent=/foreign key|23503/i.test((error.message||"")+(error.code||""))?"Fant ingen gruppe med den koden.":/duplicate|23505/i.test((error.message||"")+(error.code||""))?"Du er allerede med i den gruppa.":"Kunne ikke bli med. Prøv igjen.";return false}
+  $("vkMsg").textContent="";VK.sent="";await vkLoad();return true}
+$("vkNew").addEventListener("click",async()=>{const n=vkName();if(!n)return;const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  for(let t=0;t<4;t++){const c=Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>A[x%A.length]).join("");
+    const {error}=await HUB.sb.from("groups").insert({code:c,name:n+" sin gruppe"});if(!error){if(await vkJoinCode(c,n))HUB.cheer&&HUB.cheer("Gruppa er laget!","Del koden "+c+" med vennene dine.",false);return}}
+  $("vkMsg").textContent="Kunne ikke lage gruppe. Prøv igjen."});
+$("vkGo").addEventListener("click",async()=>{const n=vkName();if(!n)return;const c=$("vkIn").value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(c)){$("vkIn").focus();$("vkMsg").textContent="Koden har seks tegn.";return}vkJoinCode(c,n)});
+$("vkLeave").addEventListener("click",async()=>{if(!VK.mine)return;const {error}=await HUB.sb.from("group_members").delete().eq("code",VK.mine.code).eq("user_id",HUB.uid);if(error){$("vkMsg").textContent="Kunne ikke forlate gruppa.";return}VK.mine=null;VK.rows=[];vkDraw()});
+$("vkShare").addEventListener("click",async()=>{if(!VK.mine)return;const t=`Bli med i vennekampen min i treningsappen! Åpne https://kingarthurvi.github.io/trening-app/ og skriv koden ${VK.mine.code} under Vennekamp.`;
+  try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(t);$("vkMsg").textContent="Invitasjonen er kopiert."}catch(e){$("vkMsg").textContent=t}});
+(HUB.userFns=HUB.userFns||[]).push(()=>{if(!HUB.sb||!HUB.uid)return;VK.on=true;$("vk").hidden=false;try{$("vkName").value=localStorage.getItem("vk.navn")||""}catch(e){}vkLoad().catch(()=>{$("vkMsg").textContent="Fikk ikke hentet vennekampen."});
+  setInterval(()=>{if(!document.hidden&&VK.mine)vkLoad().catch(()=>{})},120000)});
 HUB.home=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(render)};
 HUB.home();
 setInterval(HUB.home,60000);
