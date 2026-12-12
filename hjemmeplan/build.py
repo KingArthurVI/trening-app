@@ -16,12 +16,12 @@ def rep(a, b):
 rep('<meta name="viewport" content="width=device-width,initial-scale=1">',
     '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">')
 rep('<title>Hjemmeplan</title>', '''<title>Hjemmeplan</title>
-<link rel="manifest" href="manifest.webmanifest">
+<script>
+// This folder sits inside the training app's install scope. If the training app's
+// home-screen window ends up here, send it back to the training app.
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)location.replace('../#idag');
+</script>
 <meta name="theme-color" content="#3b1f3a">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Hjemmeplan">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">''')
 s = re.sub(r'<meta name="claude:search"[^>]*>\n', '', s)
@@ -138,7 +138,7 @@ const boot=async()=>{
 rep("  if(!db){toast('Ikke koblet til ennå. Prøv igjen om litt.');return}",
     "  if(mode==='sb')return sbWrite(col,id,data,op);\n  if(!db){toast('Ikke koblet til ennå. Prøv igjen om litt.');return}")
 rep('''<div class="card"><b>Slik deler dere planen</b><p class="note">Trykk Del på denne siden i claude.ai og inviter samboeren med e-post, med tilgang som kan redigere. Da ser dere den samme planen og avkrysningene på begge telefonene. Legg siden til på hjemskjermen fra nettleserens meny, så åpnes den som en app.</p></div>''',
-    '''<div class="card"><b>Slik deler dere planen</b><p class="note">Husholdningskoden deres er <b style="font-size:20px;color:var(--ink);letter-spacing:.05em">${esc(HH?HH.code:'')}</b>. Samboeren åpner appen, lager sin egen bruker og skriver inn koden. Da ser dere alt likt, og endringer dukker opp på den andres telefon med en gang. Legg appen til på hjemskjermen (Del → Legg til på Hjem-skjerm på iPhone), så åpnes den i fullskjerm.</p><button class="btn g s" id="logout">Logg ut</button></div>''')
+    '''<div class="card"><b>Slik deler dere planen</b><p class="note">Husholdningskoden deres er <b style="font-size:20px;color:var(--ink);letter-spacing:.05em">${esc(HH?HH.code:'')}</b>. Samboeren åpner appen, lager sin egen bruker og skriver inn koden. Da ser dere alt likt, og endringer dukker opp på den andres telefon med en gang. Bruk den i nettleseren foreløpig. Ikke legg den til på hjemskjermen ennå.</p><button class="btn g s" id="logout">Logg ut</button></div>''')
 
 rep('<script>\n{', '<script src="../config.js"></script>\n<script src="../supabase.js"></script>\n<script>\n{')
 (D / "index.html").write_text(s)

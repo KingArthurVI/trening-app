@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Hjemmeplan</title>
-<link rel="manifest" href="manifest.webmanifest">
+<script>
+// This folder sits inside the training app's install scope. If the training app's
+// home-screen window ends up here, send it back to the training app.
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)location.replace('../#idag');
+</script>
 <meta name="theme-color" content="#3b1f3a">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Hjemmeplan">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -507,7 +507,7 @@ function vBud(){
   h+=`</div>`;
   const n=names();
   h+=`<div class="card"><b>Innstillinger</b><form class="f" data-f="set"><input name="n0" value="${esc(n[0])}" aria-label="Navn 1" maxlength="30"><input name="n1" value="${esc(n[1])}" aria-label="Navn 2" maxlength="30"><input name="b" type="number" value="${esc(b)}" aria-label="Månedsbudsjett i kr" min="0"><button class="btn">Lagre</button></form><p class="note">Navn på dere to og månedsbudsjett for mat og husholdning. Hvem som bruker telefonen velger du øverst til høyre.</p></div>`;
-  h+=`<div class="card"><b>Slik deler dere planen</b><p class="note">Husholdningskoden deres er <b style="font-size:20px;color:var(--ink);letter-spacing:.05em">${esc(HH?HH.code:'')}</b>. Samboeren åpner appen, lager sin egen bruker og skriver inn koden. Da ser dere alt likt, og endringer dukker opp på den andres telefon med en gang. Legg appen til på hjemskjermen (Del → Legg til på Hjem-skjerm på iPhone), så åpnes den i fullskjerm.</p><button class="btn g s" id="logout">Logg ut</button></div>`;
+  h+=`<div class="card"><b>Slik deler dere planen</b><p class="note">Husholdningskoden deres er <b style="font-size:20px;color:var(--ink);letter-spacing:.05em">${esc(HH?HH.code:'')}</b>. Samboeren åpner appen, lager sin egen bruker og skriver inn koden. Da ser dere alt likt, og endringer dukker opp på den andres telefon med en gang. Bruk den i nettleseren foreløpig. Ikke legg den til på hjemskjermen ennå.</p><button class="btn g s" id="logout">Logg ut</button></div>`;
   return h;
 }
 
