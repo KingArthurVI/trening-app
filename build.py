@@ -55,7 +55,7 @@ rep('<nav class="nav" aria-label="Faner">', '''<div class="login" id="login" hid
 .lg label{display:block;font-size:14px;color:#c9ccd3;margin:10px 0 4px}
 .lg input{width:100%;height:50px;border-radius:12px;border:1px solid #3a3f4a;background:#1b1e24;color:#fff;padding:0 14px;font-size:16px}
 .lg .row{display:flex;gap:8px;margin-top:16px}
-.lg button{flex:1;height:52px;border-radius:14px;border:0;font:700 20px "Barlow Condensed",sans-serif}
+.lg button{flex:1;height:52px;border-radius:14px;border:0;font:700 20px "Space Grotesk",sans-serif}
 .lg .pri{background:#e5482f;color:#fff}
 .lg .sec{background:transparent;color:#fff;border:1px solid #3a3f4a}
 .lg .err{min-height:22px;color:#ffb4a6;font-size:14px;margin-top:10px}
