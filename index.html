@@ -71,6 +71,8 @@ button{cursor:pointer}
   <div class="err" id="lgErr" role="alert"></div>
 </form>
 </div>
+<div id="syncBar" role="status" hidden></div>
+<style>#syncBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));z-index:15;max-width:calc(100% - 24px);background:#2a2f3a;color:#f4f4f2;border:1px solid #3a3f4a;border-radius:999px;padding:6px 14px;font:600 13px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none}#syncBar[hidden]{display:none}</style>
 <nav class="nav" aria-label="Faner"><div class="wrap">
   <a href="#idag" data-v="H" style="--k:#F2F3F5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>I dag</a>
   <a href="#trening" data-v="T" style="--k:var(--B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M6 8v8M18 8v8M3 10v4M21 10v4"/></svg>Trening</a>
@@ -1065,6 +1067,7 @@ const local={
   saveDay(){try{localStorage.setItem(LS,JSON.stringify({goal:manual,auto,perKg:perKgV,days}))}catch(e){}return Promise.resolve()},
   saveGoal(){return local.saveDay()}
 };
+// Read on every update from the account, so a log made on another phone or PC shows up here too.
 function fromDocs(docs){
   const d={};let g=null;
   for(const doc of docs){
@@ -1073,12 +1076,15 @@ function fromDocs(docs){
     else if(name&&name.startsWith('d-')&&Array.isArray(doc.items))d[name.slice(2)]=doc.items.map(e=>({...e}));
   }
   if(g)manual=g;days=d;
-  const col=HUB.col;
-  return{saveDay:k=>col.doc('d-'+k).set({items:days[k]||[]}),saveGoal:()=>col.doc('settings').set({goal:manual,auto,perKg:perKgV})};
 }
+// Saving one day sends only the change (one entry added or removed) where storage can merge it,
+// so two devices logging the same day keep each other's entries. Otherwise the whole day is saved.
+const dbStore={
+  saveDay:(k,ch)=>{const doc=HUB.col.doc('d-'+k);return ch&&doc.merge?doc.merge({items:ch}):doc.set({items:days[k]||[]})},
+  saveGoal:()=>HUB.col.doc('settings').set({goal:manual,auto,perKg:perKgV})};
 let chain=Promise.resolve();
 const persist=fn=>{chain=chain.then(fn).catch(()=>{$('note').textContent='Kunne ikke lagre akkurat nå. Det du har ført vises fortsatt, prøv å legge til igjen om litt.'})};
-const save=k=>persist(()=>store.saveDay(k));
+const save=(k,ch)=>persist(()=>store.saveDay(k,ch));
 
 function streak(){let n=0;const d=new Date();if(sum(key(d))<goal)d.setDate(d.getDate()-1);while(sum(key(d))>=goal){n++;d.setDate(d.getDate()-1)}return n}
 function best(){const ks=Object.keys(days).filter(k=>sum(k)>=goal).sort();let b=0,run=0,prev=null;for(const k of ks){const t=Date.parse(k+'T12:00:00');run=prev!==null&&Math.round((t-prev)/864e5)===1?run+1:1;if(run>b)b=run;prev=t}return b}
@@ -1139,14 +1145,15 @@ function render(){
 function add(n,g){
   if(!ready)return;
   const k=today(), before=sum(k);
-  (days[k]=days[k]||[]).push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,g,t:Date.now()});
-  save(k);render();
+  const e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,g,t:Date.now()};
+  (days[k]=days[k]||[]).push(e);
+  save(k,{add:[e]});render();
   if(before<goal&&sum(k)>=goal)celebrate();
 }
 function del(id){
   const k=today(), list=days[k]||[], i=list.findIndex(e=>e.id===id);
   if(i<0)return;
-  lastDel={k,i,e:list.splice(i,1)[0]};save(k);render();
+  lastDel={k,i,e:list.splice(i,1)[0]};save(k,{del:[id]});render();
   $('undo').hidden=false;clearTimeout(undoT);undoT=setTimeout(()=>{$('undo').hidden=true;lastDel=null},6000);
 }
 
@@ -1179,7 +1186,7 @@ $('chEdit').addEventListener('click',()=>{chEdit=!chEdit;render()});
 $('chShow').addEventListener('click',()=>{hid=[];saveFoods();render()});
 $('own').addEventListener('submit',e=>{e.preventDefault();const n=$('ownN').value.trim()||'Annet',g=Math.round(Number($('ownG').value));if(g>0&&g<=300){if($('ownSave').checked&&n!=='Annet'){mine=mine.filter(m=>m.n!==n);mine.unshift({n:n.slice(0,40),g});saveFoods();$('ownSave').checked=false}add(n,g);$('ownN').value='';$('ownG').value=''}else $('ownG').focus()});
 $('log').addEventListener('click',e=>{const b=e.target.closest('.x');if(b)del(b.dataset.id)});
-$('undoBtn').addEventListener('click',()=>{if(!lastDel)return;const{k,i,e}=lastDel;(days[k]=days[k]||[]).splice(i,0,e);lastDel=null;$('undo').hidden=true;save(k);render()});
+$('undoBtn').addEventListener('click',()=>{if(!lastDel)return;const{k,i,e}=lastDel;(days[k]=days[k]||[]).splice(i,0,e);lastDel=null;$('undo').hidden=true;save(k,{add:[e]});render()});
 $('goalBtn').addEventListener('click',()=>{const b=$('goalBox');b.hidden=!b.hidden;$('goalBtn').setAttribute('aria-expanded',String(!b.hidden));$('goalIn').value=manual;$('autoIn').checked=auto;$('pkIn').value=perKgV;perKg();if(!b.hidden)$('goalIn').focus()});
 $('goalIn').addEventListener('input',perKg);$('autoIn').addEventListener('change',()=>{if(!$('autoIn').checked)$('goalIn').value=manual;perKg()});$('pkIn').addEventListener('input',perKg);
 $('goalBox').addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g){$('goalIn').value=g.dataset.g;perKg()}});
@@ -1192,10 +1199,9 @@ HUB.P={get goal(){return goal},get ready(){return ready},sum,key,render,best,str
 render();
 // Protein loads once, from the first answer, as the original app did with get().
 HUB.on((docs,isFirst)=>{
-  if(ready)return;
-  if(docs===null){store=local;local.load();try{loadFoods(JSON.parse(localStorage.getItem(FLS)))}catch(e){}$('note').textContent='Loggen lagres bare i denne nettleseren akkurat nå.'}
-  else if(isFirst){store=fromDocs(docs);loadFoods(docs.find(d=>d.id==='foods'));$('note').textContent='Loggen lagres på kontoen din, så den er den samme på mobil og PC.'}
-  else return;
+  if(store===local)return;
+  if(docs===null){if(ready)return;store=local;local.load();try{loadFoods(JSON.parse(localStorage.getItem(FLS)))}catch(e){}$('note').textContent='Loggen lagres bare i denne nettleseren akkurat nå.'}
+  else{store=dbStore;fromDocs(docs);loadFoods(docs.find(d=>d.id==='foods'));$('note').textContent='Loggen lagres på kontoen din, så den er den samme på mobil og PC.'}
   ready=true;render();
 });
 }
@@ -1362,12 +1368,11 @@ dz.addEventListener("drop",e=>{e.preventDefault();dz.classList.remove("over");co
 
 renderAll();
 HUB.on((docs,isFirst)=>{
-  if(mode!=="pending")return;
-  if(docs===null){mode="local";W=lsGet();try{GOAL=num(localStorage.getItem(GLS))}catch(e){GOAL=null}$("vnote").textContent="Veiingene lagres bare i denne nettleseren akkurat nå."}
-  else if(isFirst){mode="db";W={};const gm=docs.find(d=>d.id==="vmaal");GOAL=gm&&Number(gm.kg)>0?Number(gm.kg):null;
+  if(mode==="local")return;
+  if(docs===null){if(mode!=="pending")return;mode="local";W=lsGet();try{GOAL=num(localStorage.getItem(GLS))}catch(e){GOAL=null}$("vnote").textContent="Veiingene lagres bare i denne nettleseren akkurat nå."}
+  else{mode="db";W={};IMP={};VD=new Set();const gm=docs.find(d=>d.id==="vmaal");GOAL=gm&&Number(gm.kg)>0?Number(gm.kg):null;
     const im=docs.find(d=>d.id==="vimport");if(im&&im.days)for(const [day,v] of Object.entries(im.days)){if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Array.isArray(v)||!(Number(v[0])>0))continue;IMP[day]={kg:Number(v[0]),fat:v[1]!=null?Number(v[1]):null};W[day]={kg:Number(v[0]),src:"withings",...(v[1]!=null?{fat:Number(v[1])}:{})}}
     for(const d of docs)if(/^v-\d{4}-\d{2}-\d{2}$/.test(d.id)){const {id,...r}=d;W[id.slice(2)]=r;VD.add(id.slice(2))}$("vnote").textContent="Veiingene lagres på kontoen din sammen med trening og protein."}
-  else return;
   renderAll();
 });
 }
@@ -1385,7 +1390,8 @@ const nf=(v,d=1)=>Number(v).toFixed(d).replace(".",",");
 const sgn=v=>(v>0?"+":v<0?"−":"±")+nf(Math.abs(v))+" kg";
 let q=0,K={},kMode="pending";
 const KLS="kreatin.v1";
-function kSave(){if(kMode==="db")return HUB.col.doc("kreatin").set({days:K});try{localStorage.setItem(KLS,JSON.stringify(K))}catch(e){}return Promise.resolve()}
+// Only the day that changed is sent where storage can merge it, so another device's days are kept.
+function kSave(tk){if(kMode==="db"){const doc=HUB.col.doc("kreatin");return doc.merge?doc.merge({days:K[tk]?{set:{[tk]:K[tk]}}:{del:[tk]}}):doc.set({days:K})}try{localStorage.setItem(KLS,JSON.stringify(K))}catch(e){}return Promise.resolve()}
 function kStreak(){let n=0;const d=new Date();if(!K[key(d)])d.setDate(d.getDate()-1);while(K[key(d)]){n++;d.setDate(d.getDate()-1)}return n}
 function kRender(){
   const tk=key(new Date()),on=!!K[tk];
@@ -1396,12 +1402,11 @@ function kRender(){
   const wk=Object.keys(K).filter(k=>{const d=parseD(k),a=new Date();a.setHours(0,0,0,0);a.setDate(a.getDate()-6);return d>=a}).length;
   $("kTxt").textContent=on?`Bra! ${wk} av 7 dager siste uke. 3–5 g hver dag, også på hviledager.`:"3–5 g hver dag, også på hviledager. Tidspunktet spiller liten rolle.";
 }
-$("kBtn").addEventListener("click",()=>{if(kMode==="pending")return;const tk=key(new Date());if(K[tk])delete K[tk];else{K[tk]=Date.now();const b=$("kBtn");b.classList.remove("just");void b.offsetWidth;b.classList.add("just");const st=kStreak();if(st===7||st===30||st%50===0)HUB.cheer(st+" dager på rad med kreatin!","Jevnhet er det som virker.",true)}HUB.home();kSave().catch(()=>{$("kTxt").textContent="Kunne ikke lagre. Prøv igjen."})});
+$("kBtn").addEventListener("click",()=>{if(kMode==="pending")return;const tk=key(new Date());if(K[tk])delete K[tk];else{K[tk]=Date.now();const b=$("kBtn");b.classList.remove("just");void b.offsetWidth;b.classList.add("just");const st=kStreak();if(st===7||st===30||st%50===0)HUB.cheer(st+" dager på rad med kreatin!","Jevnhet er det som virker.",true)}HUB.home();kSave(tk).catch(()=>{$("kTxt").textContent="Kunne ikke lagre. Prøv igjen."})});
 HUB.on((docs,isFirst)=>{
-  if(kMode!=="pending")return;
-  if(docs===null){kMode="local";try{K=JSON.parse(localStorage.getItem(KLS))||{}}catch(e){K={}}}
-  else if(isFirst){kMode="db";const d=docs.find(x=>x.id==="kreatin");K={};if(d&&d.days&&typeof d.days==="object")for(const [k,v] of Object.entries(d.days))if(/^\d{4}-\d{2}-\d{2}$/.test(k))K[k]=Number(v)||1}
-  else return;
+  if(kMode==="local")return;
+  if(docs===null){if(kMode!=="pending")return;kMode="local";try{K=JSON.parse(localStorage.getItem(KLS))||{}}catch(e){K={}}}
+  else{kMode="db";const d=docs.find(x=>x.id==="kreatin");K={};if(d&&d.days&&typeof d.days==="object")for(const [k,v] of Object.entries(d.days))if(/^\d{4}-\d{2}-\d{2}$/.test(k))K[k]=Number(v)||1}
   HUB.home();
 });
 function kBest(){const ks=Object.keys(K).sort();let b=0,run=0,prev=null;for(const k of ks){const t=parseD(k).getTime();run=prev!==null&&Math.round((t-prev)/864e5)===1?run+1:1;if(run>b)b=run;prev=t}return b}
@@ -1644,31 +1649,84 @@ addEventListener("hashchange",()=>{show();scrollTo(0,0)});show();
 
 // Supabase adapter with the same shape the app used for Claude's db:
 // col.doc(id).set(data) / .delete() and col.onSnapshot(cb, err) delivering {docs:[{id, data()}]}.
+// Every write goes into a queue on this phone first (localStorage) and is sent from there, so
+// nothing is lost without network: the queue is sent again when the network is back. Until a
+// write has reached the server, it is laid over what the server returns, so the app shows it.
+// doc(id).merge(change) changes part of a document (one protein entry, one creatine day) on top of
+// the server's current copy, so two phones that log the same day do not overwrite each other.
 function sbCollection(sb,uid){
+  const QK="tk.queue."+uid,CK="tk.cache."+uid;
+  let Q=[],rows=null,cb=null,flushing=null,loadN=0;
+  try{Q=JSON.parse(localStorage.getItem(QK))||[]}catch(e){Q=[]}
+  try{localStorage.removeItem("tk.cache")}catch(e){} // old cache key, shared by every user of the phone
+  const saveQ=()=>{try{localStorage.setItem(QK,JSON.stringify(Q))}catch(e){}};
+  const retry=e=>{const m=String(e&&(e.message||e.code)||e);return !navigator.onLine||/fetch|network|load failed|timed? ?out|jwt|401|503|502|504/i.test(m)};
+  const bar=()=>{const el=document.getElementById("syncBar");if(!el)return;const n=Q.length;
+    el.hidden=!n&&navigator.onLine;
+    el.textContent=n?(n===1?"1 endring":n+" endringer")+" venter på nett. De sendes automatisk.":"Uten nett: viser siste lagrede kopi."};
+  // change.items: {add:[entry with id], del:[id]} for a list of entries; change.days: {set:{day:v}, del:[day]} for a map.
+  const merged=(cur,ch)=>{const d={...(cur&&typeof cur==="object"?cur:{})};
+    if(ch.items){const L=(Array.isArray(d.items)?d.items:[]).filter(e=>!(ch.items.del||[]).includes(e&&e.id));
+      for(const e of ch.items.add||[]){const i=L.findIndex(x=>x&&x.id===e.id);if(i<0)L.push(e);else L[i]=e}
+      d.items=L.sort((a,b)=>(Number(a&&a.t)||0)-(Number(b&&b.t)||0))}
+    if(ch.days){const D={...(d.days&&typeof d.days==="object"?d.days:{})};Object.assign(D,ch.days.set||{});for(const k of ch.days.del||[])delete D[k];d.days=D}
+    return d};
+  const apply=(m,o)=>{if(o.op==="set")m.set(o.id,o.data);else if(o.op==="del")m.delete(o.id);else m.set(o.id,merged(m.get(o.id),o.ch))};
+  const view=()=>{const m=new Map((rows||[]).map(r=>[r.id,r.data]));for(const o of Q)apply(m,o);
+    return [...m].sort((x,y)=>x[0]<y[0]?-1:x[0]>y[0]?1:0).map(([id,data])=>({id,data:()=>data}))};
+  const emit=()=>{if(cb&&rows){cb({docs:view()});bar()}};
+  async function flush(){
+    if(flushing)return flushing;
+    flushing=(async()=>{
+      while(Q.length){const o=Q[0];let error=null,data=o.data;
+        try{
+          if(o.op==="merge"){const r=await sb.from("docs").select("data").eq("user_id",uid).eq("id",o.id).maybeSingle();
+            if(r.error)throw r.error;data=merged(r.data&&r.data.data,o.ch)}
+          ({error}=o.op==="del"
+            ?await sb.from("docs").delete().eq("user_id",uid).eq("id",o.id)
+            :await sb.from("docs").upsert({user_id:uid,id:o.id,data,updated_at:new Date(o.at).toISOString()}));
+        }catch(e){error=e}
+        if(error&&retry(error))break;          // still offline: keep it and try later
+        if(error)console.error("Lagring avvist",o.id,error);   // refused by the server: drop it so the queue moves on
+        if(rows&&!error){const i=rows.findIndex(r=>r.id===o.id);if(o.op==="del"){if(i>=0)rows.splice(i,1)}else if(i<0)rows.push({id:o.id,data});else rows[i]={id:o.id,data}}
+        if(Q[0]===o){Q.shift();saveQ()}
+      }
+      bar();
+    })().finally(()=>{flushing=null});
+    return flushing;
+  }
+  // A whole-document write replaces what is queued for that document; a merge comes on top of it.
+  const put=o=>{o.at=Date.now();if(o.op!=="merge")Q=Q.filter(x=>x.id!==o.id);Q.push(o);saveQ();emit();return flush()};
+  async function load(){
+    const n=++loadN;await flush();
+    const got=[];
+    for(let from=0;;from+=1000){
+      const {data,error}=await sb.from("docs").select("id,data").eq("user_id",uid).order("id").range(from,from+999);
+      if(error)throw error;got.push(...data);if(data.length<1000)break;
+    }
+    if(n!==loadN)return;   // a newer load has started; let that one deliver
+    rows=got;try{localStorage.setItem(CK,JSON.stringify(rows))}catch(e){}
+    emit();
+  }
+  let t=0;const soon=()=>{clearTimeout(t);t=setTimeout(()=>load().catch(()=>bar()),400)};
   return {
     doc:id=>({
-      set:async data=>{const {error}=await sb.from("docs").upsert({user_id:uid,id,data,updated_at:new Date().toISOString()});if(error)throw error},
-      delete:async()=>{const {error}=await sb.from("docs").delete().eq("user_id",uid).eq("id",id);if(error)throw error}
+      set:data=>put({op:"set",id,data:JSON.parse(JSON.stringify(data))}),
+      delete:()=>put({op:"del",id}),
+      merge:ch=>put({op:"merge",id,ch:JSON.parse(JSON.stringify(ch))})
     }),
-    onSnapshot(cb,onErr){
-      let t=0;
-      const load=async()=>{
-        const rows=[];
-        for(let from=0;;from+=1000){
-          const {data,error}=await sb.from("docs").select("id,data").eq("user_id",uid).order("id").range(from,from+999);
-          if(error)throw error;rows.push(...data);if(data.length<1000)break;
-        }
-        try{localStorage.setItem("tk.cache",JSON.stringify(rows))}catch(e){}
-        cb({docs:rows.map(r=>({id:r.id,data:()=>r.data}))});
-      };
-      load().catch(e=>{
-        // offline: show the last copy this phone saw
-        let rows=null;try{rows=JSON.parse(localStorage.getItem("tk.cache"))}catch(x){}
-        if(rows){cb({docs:rows.map(r=>({id:r.id,data:()=>r.data}))});document.getElementById("status").textContent="Uten nett: viser siste lagrede kopi. Nye føringer lagres når nettet er tilbake."}
-        else onErr&&onErr(e);
-      });
-      sb.channel("docs-"+uid).on("postgres_changes",{event:"*",schema:"public",table:"docs",filter:"user_id=eq."+uid},()=>{clearTimeout(t);t=setTimeout(()=>load().catch(()=>{}),400)}).subscribe();
-      addEventListener("online",()=>load().catch(()=>{}));
+    onSnapshot(fn,onErr){
+      cb=fn;
+      // Start at once from the copy this phone saw last time; the server's answer follows.
+      try{const c=JSON.parse(localStorage.getItem(CK));if(Array.isArray(c)){rows=c;emit()}}catch(e){}
+      // No copy on this phone yet and no answer: keep trying instead of starting with empty data.
+      const first=()=>load().catch(e=>{bar();if(!rows){onErr&&onErr(e);setTimeout(first,15000)}});first();
+      sb.channel("docs-"+uid).on("postgres_changes",{event:"*",schema:"public",table:"docs",filter:"user_id=eq."+uid},soon).subscribe();
+      addEventListener("online",soon);
+      addEventListener("offline",bar);
+      // A phone keeps the app open in the background for days: fetch fresh data when it comes back.
+      document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")soon()});
+      setInterval(()=>{if(Q.length)flush().catch(()=>{})},30000);
     }
   };
 }
@@ -1682,13 +1740,13 @@ function sbCollection(sb,uid){
     if(HUB.started)return;HUB.started=true;$("login").hidden=true;
     const uid=session.user.id;$("whoEmail").textContent=session.user.email||"";HUB.uid=uid;setTimeout(()=>(HUB.userFns||[]).forEach(f=>{try{f()}catch(e){console.error(e)}}),0);
     HUB.col=sbCollection(sb,uid);HUB.mode="db";let first=true;
+    // Signed in, the data always belongs to the account: never fall back to storing in this browser only.
     const slow=setTimeout(()=>{if(first){HUB.onSlow&&HUB.onSlow()}},10000);
-    const fb=setTimeout(()=>{if(first)for(const f of HUB.subs.slice(1))try{f(null,true)}catch(e){}},10000);
     HUB.col.onSnapshot(snap=>{
       const docs=snap.docs.map(d=>({...d.data(),id:d.id}));
-      const isFirst=first;first=false;clearTimeout(slow);clearTimeout(fb);
+      const isFirst=first;first=false;clearTimeout(slow);
       HUB.emit(docs,isFirst);
-    },err=>{clearTimeout(slow);HUB.onErr&&HUB.onErr();if(first){first=false;for(const f of HUB.subs.slice(1))try{f(null,true)}catch(e){}}});
+    },err=>{clearTimeout(slow);HUB.onErr&&HUB.onErr()});
   };
   const {data:{session}}=await sb.auth.getSession();
   if(session)start(session);else $("login").hidden=false;
