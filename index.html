@@ -71,6 +71,8 @@ button{cursor:pointer}
   <div class="err" id="lgErr" role="alert"></div>
 </form>
 </div>
+<div id="syncBar" role="status" hidden></div>
+<style>#syncBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));z-index:15;max-width:calc(100% - 24px);background:#2a2f3a;color:#f4f4f2;border:1px solid #3a3f4a;border-radius:999px;padding:6px 14px;font:600 13px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none}#syncBar[hidden]{display:none}</style>
 <nav class="nav" aria-label="Faner"><div class="wrap">
   <a href="#idag" data-v="H" style="--k:#F2F3F5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>I dag</a>
   <a href="#trening" data-v="T" style="--k:var(--B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M6 8v8M18 8v8M3 10v4M21 10v4"/></svg>Trening</a>
@@ -324,6 +326,19 @@ button{cursor:pointer}
 .count{font-size:14px;color:var(--mut);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .meta select{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 8px;background:var(--bg);font-size:16px}
 .prog{margin-top:36px}
+.pe-pw{display:flex;align-items:center;gap:8px;margin:0 0 14px;font-weight:600}
+.pe-pw input{width:64px;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:inherit;font-size:16px;text-align:center}
+.metric{display:flex;gap:6px;flex-wrap:wrap}
+.metric button{height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.metric button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.w-ed{border:0;background:none;color:var(--mut);text-decoration:underline;font-size:14px;cursor:pointer;height:44px;padding:0 6px}
+.wf{margin-top:8px;display:grid;gap:10px}
+.wf .wfe b{display:block;font-weight:600;margin-bottom:4px}
+.wf .wfs{display:flex;flex-wrap:wrap;gap:6px}
+.wf .wfs span{display:inline-flex;align-items:center;gap:4px;font-size:14px;color:var(--mut)}
+.wf input{width:62px;height:40px;border:1px solid var(--line);border-radius:8px;padding:0 6px;background:var(--bg);color:var(--ink);font-size:16px;text-align:center}
+.wf input[type=date]{width:auto;text-align:left}
+.wf .wfa{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .prog h2{font-size:28px;margin:0 0 8px}
 .prog-h{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .prog-h select{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);font-size:16px;max-width:100%}
@@ -360,7 +375,8 @@ button{cursor:pointer}
 <main class="wrap"><div class="exnav"><div class="segs" id="segs"></div><span class="exc" id="exc"></span></div><div class="list" id="list"></div><div class="ex-pn"><button id="exPrev">‹ Forrige</button><button id="exNext">Neste ›</button></div></main>
 <section class="wrap prog">
   <h2>Fremgang</h2>
-  <div class="prog-h"><select id="progSel" aria-label="Velg øvelse"></select><span class="hint" id="progTxt"></span></div>
+  <div class="prog-h"><select id="progSel" aria-label="Velg øvelse"></select><div class="metric" id="progM" role="group" aria-label="Vis"><button data-m="kg">Tyngste kg</button><button data-m="rm">Est. 1RM</button><button data-m="vol">Volum per uke</button></div></div>
+  <p class="hint" id="progTxt"></p>
   <div class="pfig"><svg id="progSvg" aria-label="Kg per økt"></svg></div>
 </section>
 <section class="wrap hist">
@@ -371,6 +387,7 @@ button{cursor:pointer}
   <div class="wrap">
     <header class="sh-h"><h2 id="peT">Treningsprogram</h2><button class="info" id="peX" aria-label="Lukk uten å lagre">✕</button></header>
     <p class="hint">Øktene går i rekkefølge fra venstre. Neste økt venter til du har logget den forrige. Behold samme navn på en øvelse, så følger historikken og kg fra sist med.</p>
+    <label class="pe-pw">Mål: <input id="pePw" type="number" inputmode="numeric" min="1" max="7" aria-label="Økter per uke"> økter per uke</label>
     <div class="pe-tabs" id="peTabs"></div>
     <div id="peList"></div>
     <div class="pe-act"><button class="vbtn" id="peAdd">+ Legg til øvelse</button><button class="vbtn ghost" id="peDelS"></button></div>
@@ -389,6 +406,11 @@ button{cursor:pointer}
 <style>
 .ptop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:20px 0 0}
 .ptop p{margin:2px 0 0;color:var(--mute)}
+.pday{display:flex;align-items:center;gap:4px;margin-top:2px}
+.pday p{margin:0;min-width:0}
+.pday button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font-size:20px;line-height:1;cursor:pointer;flex:none}
+.pday button:disabled{opacity:.3;cursor:default}
+.pday .lnk{width:auto;height:auto;border:0;font-size:14px;padding:0 6px}
 .ppill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:600}
 .goalbox{padding-top:16px}
 .goalbox label{display:block;font-weight:600}
@@ -437,7 +459,7 @@ form.own input[type=number]{flex:0 1 110px}
 .undo{margin-top:8px;font-size:14px}
 .undo button{border:0;background:none;color:var(--red);font-weight:700;text-decoration:underline;padding:10px}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
-.day{display:flex;flex-direction:column;align-items:center;gap:6px}
+.day{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
 .pbar{width:100%;max-width:44px;height:110px;background:var(--line);border-radius:8px;position:relative;overflow:hidden}
 .pbar i{position:absolute;left:0;right:0;bottom:0;background:var(--red);border-radius:8px}
 .pbar.hit i{background:var(--ok)}
@@ -454,7 +476,7 @@ form.own input[type=number]{flex:0 1 110px}
 </style>
 <div class="wrap">
   <header class="ptop">
-    <div><h2 class="vt">Protein</h2><p id="today"></p></div>
+    <div><h2 class="vt">Protein</h2><div class="pday"><button id="pPrev" aria-label="Dagen før">‹</button><p id="today" aria-live="polite"></p><button id="pNext" aria-label="Dagen etter">›</button><button class="lnk" id="pToday" hidden>Til i dag</button></div></div>
     <button class="ppill" id="goalBtn" aria-expanded="false">Mål: <span id="goalTxt">120</span><span id="goalUnit"> g</span></button>
   </header>
   <div class="goalbox" id="goalBox" hidden>
@@ -473,7 +495,7 @@ form.own input[type=number]{flex:0 1 110px}
   <section>
     <div class="dial" id="dial">
       <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="track" cx="100" cy="100" r="86" fill="none" stroke-width="18"/><circle class="fill" id="ring" cx="100" cy="100" r="86" fill="none" stroke-width="18" stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="540.35"/></svg>
-      <div class="read"><div class="big"><span id="tot">0</span><small> g</small></div><div class="of">av <span id="goal2">120</span> g i dag</div></div>
+      <div class="read"><div class="big"><span id="tot">0</span><small> g</small></div><div class="of">av <span id="goal2">120</span> g <span id="ofDay">i dag</span></div></div>
     </div>
     <p class="msg" id="msg" aria-live="polite">Henter loggen din …</p>
   </section>
@@ -490,7 +512,7 @@ form.own input[type=number]{flex:0 1 110px}
     </form>
   </section>
   <section class="psec">
-    <h2>I dag</h2>
+    <h2 id="logH">I dag</h2>
     <ul class="log" id="log"></ul>
     <div class="undo" id="undo" hidden>Fjernet. <button id="undoBtn">Angre</button></div>
   </section>
@@ -751,7 +773,7 @@ C:[{n:"Step-up på benk",s:3,lo:10,hi:10,u:"reps per bein"},{n:"Kneekstensjon",s
 const ON={A:"#fff",B:"#fff",C:"#141414",D:"#141414",E:"#fff",F:"#141414"};
 const LETTERS="ABCDEF",UNITS=["","reps per bein","reps per side","sek"],PLS="trening.program";
 const clone=o=>JSON.parse(JSON.stringify(o));
-let PLAN=clone(DEF),ORDER=["A","B","C"],progJSON="";
+let PLAN=clone(DEF),ORDER=["A","B","C"],PW=3,progJSON="";
 function cleanEx(x){if(!x||typeof x!=="object")return null;const n=String(x.n||"").trim().slice(0,60);if(!n)return null;
   const ci=(v,a,b,d)=>{v=Math.round(Number(v));return v>=a&&v<=b?v:d};const s=ci(x.s,1,8,3),lo=ci(x.lo,1,300,8),hi=Math.max(lo,ci(x.hi,1,300,lo));
   const o={n,s,lo,hi};if(UNITS.includes(x.u)&&x.u)o.u=x.u;if(x.nokg)o.nokg=1;if(x.t)o.t=String(x.t).slice(0,200);return o}
@@ -759,7 +781,9 @@ function applyProgram(doc){
   let P={},O=[];
   if(doc&&Array.isArray(doc.sessions))for(const se of doc.sessions){const k=String(se&&se.k||"");if(!LETTERS.includes(k)||k.length!==1||P[k])continue;const ex=(Array.isArray(se.ex)?se.ex:[]).map(cleanEx).filter(Boolean).slice(0,15);if(ex.length){P[k]=ex;O.push(k)}}
   if(!O.length){P=clone(DEF);O=["A","B","C"]}
-  const j=JSON.stringify([O,P]);if(j===progJSON)return false;progJSON=j;PLAN=P;ORDER=O;return true}
+  // Weekly goal: sessions per week (1–7), 3 unless set in the program.
+  const pw=Math.round(Number(doc&&doc.pw));const W=pw>=1&&pw<=7?pw:3;
+  const j=JSON.stringify([O,P,W]);if(j===progJSON)return false;progJSON=j;PLAN=P;ORDER=O;PW=W;return true}
 applyProgram(null);
 const STEP=2.5;
 const upAt=x=>x.lo<x.hi?x.hi:x.hi+2;
@@ -852,11 +876,31 @@ function nextOkt(){const s=sorted();if(!s.length)return ORDER[0];const i=ORDER.i
 function renderHist(){
   const s=sorted();
   if(!s.length){$("hist").innerHTML=`<p class="empty">Ingen økter lagret ennå. Fyll inn kg og reps i settene over og trykk «Lagre økt».</p>`;$("next").textContent="";return}
+  if(wed&&!s.some(w=>w.id===wed.id))wed=null;
   $("hist").innerHTML=s.slice(0,shown).map(w=>`<div class="w" style="--p:var(--${esc(w.okt)});--on:${ON[w.okt]||"#fff"}">
-    <div class="w-h"><span class="pill">${esc(w.okt)}</span><span class="w-d">${esc(fmtD(w.date))}</span><button class="del" data-id="${esc(w.id)}">Slett</button></div>
-    <ul>${(w.ex||[]).map(e=>`<li><b>${esc(e.n)}</b> ${setsTxt(e,false)}</li>`).join("")}</ul></div>`).join("")+
+    <div class="w-h"><span class="pill">${esc(w.okt)}</span><span class="w-d">${esc(fmtD(w.date))}</span>${wed&&wed.id===w.id?"":`<button class="w-ed" data-ed="${esc(w.id)}">Rediger</button>`}<button class="del" data-id="${esc(w.id)}">Slett</button></div>
+    ${wed&&wed.id===w.id?wedForm():`<ul>${(w.ex||[]).map(e=>`<li><b>${esc(e.n)}</b> ${setsTxt(e,false)}</li>`).join("")}</ul>`}</div>`).join("")+
     (s.length>shown?`<button class="more" id="more">Vis flere (${s.length-shown})</button>`:"");
   $("next").textContent="Neste i rekken: økt "+nextOkt();
+}
+// ---- Rette en lagret økt: dato, kg og reps per sett. Tom reps fjerner settet. ----
+let wed=null;
+function wedOpen(w){wed={id:w.id,date:w.date,ex:(w.ex||[]).map(e=>{const k=setKgs(e);return {n:e.n,nokg:k.every(v=>v==null),kg:k.map(v=>v==null?"":kgTxt(v)),r:(e.r||[]).map(String)}})}}
+function wedForm(){
+  return `<div class="wf"><label class="wfa">Dato <input type="date" data-wf="date" value="${esc(wed.date)}" max="${today()}"></label>`+
+    wed.ex.map((e,i)=>`<div class="wfe"><b>${esc(e.n)}</b><div class="wfs">${e.r.map((r,j)=>`<span>${e.nokg?"":`<input data-wf="kg" data-i="${i}" data-j="${j}" inputmode="decimal" value="${esc(e.kg[j])}" aria-label="${esc(e.n)} kg sett ${j+1}">×`}<input data-wf="r" data-i="${i}" data-j="${j}" inputmode="numeric" value="${esc(r)}" aria-label="${esc(e.n)} reps sett ${j+1}"></span>`).join("")}</div></div>`).join("")+
+    `<div class="wfa"><button class="save" data-wf="save">Lagre endringer</button><button class="del" data-wf="cancel">Avbryt</button><span class="hint">Tøm reps for å fjerne et sett.</span></div></div>`}
+async function wedSave(){
+  const w=workouts.find(x=>x.id===wed.id);if(!w){wed=null;renderHist();return}
+  const ex=[];for(const e of wed.ex){const r=[],kgs=[];
+    e.r.forEach((v,j)=>{const n=Math.round(Number(v));if(n>0){r.push(n);kgs.push(e.nokg?null:num(e.kg[j]))}});
+    if(!r.length)continue;const ks=kgs.filter(v=>v!=null);
+    ex.push(e.nokg?{n:e.n,kg:null,r}:{n:e.n,kg:ks.length?Math.max(...ks):null,kgs,r})}
+  if(!ex.length){toast("Økta må ha minst ett sett. Bruk Slett for å fjerne hele økta.");return}
+  const w2={...w,date:/^\d{4}-\d{2}-\d{2}$/.test(wed.date)?wed.date:w.date,ex,edited:new Date().toISOString()};
+  try{await store(w2);if(mode==="db")workouts=workouts.filter(x=>x.id!==w2.id).concat([w2]);wed=null;
+    if(!touched)setupDraft();render();toast("Økta er oppdatert")}
+  catch(err){toast("Kunne ikke lagre. Prøv igjen.")}
 }
 function renderWeeks(){
   const now=new Date();now.setHours(0,0,0,0);const mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7));
@@ -864,7 +908,7 @@ function renderWeeks(){
   for(let k=7;k>=0;k--){
     const a=new Date(mon);a.setDate(mon.getDate()-7*k);const b=new Date(a);b.setDate(a.getDate()+7);
     const ws=workouts.filter(w=>{const d=parseD(w.date);return d>=a&&d<b}).sort((x,y)=>x.date.localeCompare(y.date));
-    let cells="";for(let i=0;i<3;i++){const w=ws[i];cells+=`<i style="${w?"background:var(--"+esc(w.okt)+")":""}"></i>`}
+    let cells="";for(let i=0;i<Math.min(7,Math.max(PW,ws.length));i++){const w=ws[i];cells+=`<i style="${w?"background:var(--"+esc(w.okt)+")":""}"></i>`}
     h+=`<div class="wk" title="Uke fra ${a.toLocaleDateString("nb-NO",{day:"numeric",month:"short"})}: ${ws.length} økter">${cells}</div>`;
   }
   $("weeks").innerHTML=h;
@@ -932,8 +976,12 @@ $("save").addEventListener("click",async()=>{
     setupDraft();cur=0;render();window.scrollTo({top:0,behavior:"smooth"})}
   catch(err){toast("Kunne ikke lagre. Prøv igjen.");updCount()}
 });
+$("hist").addEventListener("input",e=>{const t=e.target,f=t.dataset.wf;if(!wed||!f)return;
+  if(f==="date")wed.date=t.value;else{const x=wed.ex[+t.dataset.i];if(f==="kg")x.kg[+t.dataset.j]=t.value.replace(/[^\d.,]/g,"");else x.r[+t.dataset.j]=t.value.replace(/[^\d]/g,"")}});
 $("hist").addEventListener("click",async e=>{
   if(e.target.id==="more"){shown+=10;renderHist();return}
+  const ebtn=e.target.closest("[data-ed]");if(ebtn){const w=workouts.find(x=>x.id===ebtn.dataset.ed);if(w){wedOpen(w);renderHist()}return}
+  const wf=e.target.closest("button[data-wf]");if(wf){if(wf.dataset.wf==="cancel"){wed=null;renderHist()}else if(wf.dataset.wf==="save")wedSave();return}
   const b=e.target.closest(".del");if(!b)return;const w=workouts.find(x=>x.id===b.dataset.id);if(!w)return;
   try{await remove(w.id);lastDel=w;toast("Økt slettet",true)}catch(err){toast("Kunne ikke slette")}
 });
@@ -941,7 +989,7 @@ $("toast-b").addEventListener("click",async()=>{if(!lastDel)return;const w=lastD
 
 // ---- Rediger program ----
 let ed=null,edK="A";
-function peOpen(){ed={O:ORDER.slice(),P:clone(PLAN)};edK=ed.O.includes(okt)?okt:ed.O[0];
+function peOpen(){ed={O:ORDER.slice(),P:clone(PLAN),W:PW};$("pePw").value=PW;edK=ed.O.includes(okt)?okt:ed.O[0];
   const names=[...new Set([...Object.values(DEF).flat().map(x=>x.n),...ORDER.flatMap(o=>PLAN[o]).map(x=>x.n),...workouts.flatMap(w=>(w.ex||[]).map(e=>e.n))])].sort((a,b)=>a.localeCompare(b,"nb"));
   $("peNames").innerHTML=names.map(n=>`<option value="${esc(n)}">`).join("");
   $("peMsg").textContent="";$("pe").hidden=false;document.body.style.overflow="hidden";peRender();$("pe").scrollTop=0}
@@ -968,10 +1016,11 @@ $("peList").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if
   if(b.dataset.a==="del")L.splice(i,1);else{const j=b.dataset.a==="up"?i-1:i+1;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]]}peRender()});
 $("peAdd").addEventListener("click",()=>{ed.P[edK].push({n:"",s:3,lo:8,hi:12});peRender();const ins=$("peList").querySelectorAll('input[data-k="n"]');ins[ins.length-1].focus()});
 $("peDelS").addEventListener("click",()=>{if(ed.O.length<2)return;const i=ed.O.indexOf(edK);ed.O.splice(i,1);delete ed.P[edK];edK=ed.O[Math.max(0,i-1)];peRender()});
-$("peReset").addEventListener("click",()=>{ed={O:["A","B","C"],P:clone(DEF)};edK="A";peRender();$("peMsg").textContent="Standardprogrammet er lagt inn. Trykk Lagre for å bruke det."});
+$("pePw").addEventListener("input",e=>{const v=Math.round(Number(e.target.value));if(v>=1&&v<=7)ed.W=v});
+$("peReset").addEventListener("click",()=>{ed={O:["A","B","C"],P:clone(DEF),W:3};$("pePw").value=3;edK="A";peRender();$("peMsg").textContent="Standardprogrammet er lagt inn. Trykk Lagre for å bruke det."});
 $("peSave").addEventListener("click",async()=>{
   const sessions=[];for(const k of ed.O){const ex=ed.P[k].map(cleanEx).filter(Boolean);if(!ex.length){edK=k;peRender();$("peMsg").textContent=`Økt ${k} trenger minst én øvelse med navn.`;return}sessions.push({k,ex})}
-  const doc={sessions,t:Date.now()};$("peSave").disabled=true;
+  const doc={sessions,pw:ed.W,t:Date.now()};$("peSave").disabled=true;
   try{if(mode==="db")await HUB.col.doc("program").set(doc);else lsSet(PLS,doc);
     if(applyProgram(doc)){progOpts();try{localStorage.removeItem(DRAFT)}catch(e){}if(!PLAN[okt])okt=nextOkt();setupDraft();cur=0;render()}
     peClose();toast("Programmet er lagret")}
@@ -983,22 +1032,38 @@ function progOpts(){const PROG=[...new Set(ORDER.flatMap(o=>PLAN[o]).filter(x=>!
   $("progSel").innerHTML=PROG.map(n=>`<option>${esc(n)}</option>`).join("");$("progSel").value=was;if(!$("progSel").value)$("progSel").value=PROG[0]||""}
 progOpts();
 $("progSel").addEventListener("change",()=>{lsSet("trening.prog",$("progSel").value);renderProg()});
+let progM=lsGet("trening.progM","kg");if(!["kg","rm","vol"].includes(progM))progM="kg";
+const syncM=()=>{for(const b of $("progM").children)b.setAttribute("aria-pressed",String(b.dataset.m===progM))};syncM();
+$("progM").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;progM=b.dataset.m;lsSet("trening.progM",progM);syncM();renderProg()});
+// Estimated one-rep max (Epley): kg × (1 + reps/30), best set of the session.
+const e1rm=(k,r)=>r<=1?k:k*(1+r/30);
+const monOf=ds=>{const d=parseD(ds);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+function progPts(name){
+  const ses=sorted().slice().reverse().map(w=>{const e=(w.ex||[]).find(x=>x.n===name);if(!e)return null;const ks=setKgs(e),r=(e.r||[]).map(Number);
+    const sets=r.map((n,i)=>({k:ks[i],r:n})).filter(x=>x.k!=null&&x.r>0);return sets.length?{d:w.date,sets,r:e.r}:null}).filter(Boolean);
+  if(progM==="vol"){const by=new Map();for(const s of ses){const m=monOf(s.d);by.set(m,(by.get(m)||0)+s.sets.reduce((a,x)=>a+x.k*x.r,0))}
+    return [...by].sort((a,b)=>a[0].localeCompare(b[0])).map(([d,k])=>({d,k:Math.round(k)}))}
+  return ses.map(s=>({d:s.d,r:s.r,k:progM==="rm"?Math.round(Math.max(...s.sets.map(x=>e1rm(x.k,x.r)))*2)/2:Math.max(...s.sets.map(x=>x.k))}));
+}
 function renderProg(){
   const svg=$("progSvg"),name=$("progSel").value,W0=svg.clientWidth,H=svg.clientHeight;
-  const pts=sorted().slice().reverse().map(w=>{const e=(w.ex||[]).find(x=>x.n===name);if(!e)return null;const ks=setKgs(e).filter(v=>v!=null);const k=ks.length?Math.max(...ks):null;return k==null?null:{d:w.date,k,r:e.r}}).filter(Boolean);
+  const pts=progPts(name),vol=progM==="vol",fmtK=k=>vol?Math.round(k).toLocaleString("nb-NO"):kgTxt(k);
+  svg.setAttribute("aria-label",vol?"Volum per uke":progM==="rm"?"Estimert 1RM per økt":"Kg per økt");
   if(!pts.length){$("progTxt").textContent="";svg.innerHTML=`<text x="50%" y="50%" text-anchor="middle" font-size="14" fill="currentColor" opacity=".6">Ikke logget ennå</text>`;return}
   const first=pts[0],last=pts[pts.length-1],best=Math.max(...pts.map(p=>p.k)),diff=last.k-first.k;
-  $("progTxt").textContent=`Nå ${kgTxt(last.k)} kg · beste ${kgTxt(best)} kg`+(pts.length>1?` · ${diff>=0?"+":"−"}${kgTxt(Math.abs(Math.round(diff*10)/10))} kg siden ${fmtD(first.d)}`:"");
+  const lab=vol?"kg løftet":"kg",since=pts.length>1?` · ${diff>=0?"+":"−"}${fmtK(Math.abs(Math.round(diff*10)/10))} ${lab} siden ${vol?"uka fra ":""}${fmtD(first.d)}`:"";
+  $("progTxt").textContent=((vol?`Siste uke ${fmtK(last.k)} kg løftet · beste uke ${fmtK(best)} kg`:progM==="rm"?`Estimert 1RM nå ${kgTxt(last.k)} kg · beste ${kgTxt(best)} kg`:`Nå ${kgTxt(last.k)} kg · beste ${kgTxt(best)} kg`)+since).replace(/\.$/,"")+(vol?". Volum er kg × reps for alle settene.":progM==="rm"?". Regnet ut fra kg og reps, ikke testet.":"");
   if(!W0)return;
-  const pl=40,pr=16,pt=18,pb=26;let lo=Math.min(...pts.map(p=>p.k)),hi=best;const pd=Math.max((hi-lo)*.15,2.5);lo=Math.max(0,Math.floor(lo-pd));hi=Math.ceil(hi+pd);
+  const pl=vol?52:40,pr=16,pt=18,pb=26;let lo=Math.min(...pts.map(p=>p.k)),hi=best;const pd=Math.max((hi-lo)*.15,vol?50:2.5);lo=Math.max(0,Math.floor(lo-pd));hi=Math.ceil(hi+pd);
   const t0=parseD(first.d).getTime(),t1=Math.max(parseD(last.d).getTime(),t0+864e5);
   const X=t=>pts.length===1?(pl+W0-pr)/2:pl+(t-t0)/(t1-t0)*(W0-pl-pr),Y=k=>pt+(hi-k)/(hi-lo)*(H-pt-pb);
-  const st=Math.max(1,Math.ceil((hi-lo)/4));let g="";
-  for(let k=lo;k<=hi;k+=st)g+=`<line x1="${pl}" x2="${W0-pr}" y1="${Y(k)}" y2="${Y(k)}" stroke="currentColor" opacity=".12"/><text x="${pl-6}" y="${Y(k)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${k}</text>`;
+  let st=Math.max(1,Math.ceil((hi-lo)/4));if(vol){const m=Math.pow(10,Math.floor(Math.log10(st)));st=Math.ceil(st/m)*m;lo=Math.floor(lo/st)*st}let g="";
+  for(let k=lo;k<=hi;k+=st)g+=`<line x1="${pl}" x2="${W0-pr}" y1="${Y(k)}" y2="${Y(k)}" stroke="currentColor" opacity=".12"/><text x="${pl-6}" y="${Y(k)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${esc(vol&&k>=1000?Math.round(k/100)/10+"k":k)}</text>`;
   const f=t=>esc(new Date(t).toLocaleDateString("nb-NO",{day:"numeric",month:"short"}).replace(".",""));
   g+=`<text x="${pl}" y="${H-8}" font-size="12" fill="currentColor" opacity=".6">${f(t0)}</text>`+(pts.length>1?`<text x="${W0-pr}" y="${H-8}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${f(t1)}</text>`:"");
   const path=pts.map((p,i)=>(i?"L":"M")+X(parseD(p.d).getTime()).toFixed(1)+" "+Y(p.k).toFixed(1)).join("");
-  const dots=pts.map(p=>`<circle cx="${X(parseD(p.d).getTime()).toFixed(1)}" cy="${Y(p.k).toFixed(1)}" r="4.5" fill="var(--cur)" stroke="var(--card)" stroke-width="2"><title>${esc(fmtD(p.d))}: ${esc(kgTxt(p.k))} kg × ${esc((p.r||[]).join("/"))}</title></circle>`).join("");
+  const tip=p=>vol?`Uke fra ${fmtD(p.d)}: ${fmtK(p.k)} kg løftet`:`${fmtD(p.d)}: ${kgTxt(p.k)} kg${progM==="rm"?" estimert 1RM":""} · ${(p.r||[]).join("/")} reps`;
+  const dots=pts.map(p=>`<circle cx="${X(parseD(p.d).getTime()).toFixed(1)}" cy="${Y(p.k).toFixed(1)}" r="4.5" fill="var(--cur)" stroke="var(--card)" stroke-width="2"><title>${esc(tip(p))}</title></circle>`).join("");
   svg.innerHTML=`<g style="color:var(--ink)">${g}</g><path d="${path}" fill="none" stroke="var(--cur)" stroke-width="3" stroke-linejoin="round"/>${dots}`;
 }
 const pro=new ResizeObserver(()=>renderProg());pro.observe($("progSvg"));
@@ -1024,7 +1089,7 @@ function startRest(){
 $("restAdd").addEventListener("click",()=>{restEnd=Math.max(restEnd,Date.now())+30000;$("rest").classList.remove("end");tickRest()});
 $("restStop").addEventListener("click",stopRest);
 
-HUB.T={preview:o=>(PLAN[o]||[]).map(x=>{const l=lastFor(x.n),ks=l?setKgs(l.e).filter(v=>v!=null):[];return {n:x.n,s:x.s,lo:x.lo,hi:x.hi,nokg:x.nokg,kg:ks.length?Math.max(...ks):null}}),get workouts(){return workouts},nextOkt,get PLAN(){return PLAN},get ORDER(){return ORDER},ON,today,ups:o=>PLAN[o].filter(x=>{if(x.nokg)return false;const l=lastFor(x.n);return !!l&&(l.e.r||[]).some(r=>Number(r)>=upAt(x))}).length};
+HUB.T={get perWeek(){return PW},preview:o=>(PLAN[o]||[]).map(x=>{const l=lastFor(x.n),ks=l?setKgs(l.e).filter(v=>v!=null):[];return {n:x.n,s:x.s,lo:x.lo,hi:x.hi,nokg:x.nokg,kg:ks.length?Math.max(...ks):null}}),get workouts(){return workouts},nextOkt,get PLAN(){return PLAN},get ORDER(){return ORDER},ON,today,ups:o=>PLAN[o].filter(x=>{if(x.nokg)return false;const l=lastFor(x.n);return !!l&&(l.e.r||[]).some(r=>Number(r)>=upAt(x))}).length};
 
 $("date").value=today();
 workouts=[];okt="A";setupDraft();render();
@@ -1058,6 +1123,10 @@ const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>key(new Date());
 let goal=120, manual=120, auto=false, perKgV=1.8, days={}, ready=false, store=null, lastDel=null, undoT=null, toastT=null, shownDay=today();
+// The day shown and logged to. Today by default; ‹ goes back to log a day you forgot.
+let vd=today();const MAXBACK=60;
+const shift=(k,n)=>{const [y,m,d]=k.split('-').map(Number);return key(new Date(y,m-1,d+n))};
+const dayTxt=k=>{const [y,m,d]=k.split('-').map(Number);const dt=new Date(y,m-1,d);return k===today()?'I dag, '+dt.toLocaleDateString('nb-NO',{day:'numeric',month:'long'}):k===shift(today(),-1)?'I går, '+dt.toLocaleDateString('nb-NO',{day:'numeric',month:'long'}):dt.toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long'})};
 const sum=k=>(days[k]||[]).reduce((a,e)=>a+(Number(e.g)||0),0);
 
 const local={
@@ -1065,6 +1134,7 @@ const local={
   saveDay(){try{localStorage.setItem(LS,JSON.stringify({goal:manual,auto,perKg:perKgV,days}))}catch(e){}return Promise.resolve()},
   saveGoal(){return local.saveDay()}
 };
+// Read on every update from the account, so a log made on another phone or PC shows up here too.
 function fromDocs(docs){
   const d={};let g=null;
   for(const doc of docs){
@@ -1073,12 +1143,15 @@ function fromDocs(docs){
     else if(name&&name.startsWith('d-')&&Array.isArray(doc.items))d[name.slice(2)]=doc.items.map(e=>({...e}));
   }
   if(g)manual=g;days=d;
-  const col=HUB.col;
-  return{saveDay:k=>col.doc('d-'+k).set({items:days[k]||[]}),saveGoal:()=>col.doc('settings').set({goal:manual,auto,perKg:perKgV})};
 }
+// Saving one day sends only the change (one entry added or removed) where storage can merge it,
+// so two devices logging the same day keep each other's entries. Otherwise the whole day is saved.
+const dbStore={
+  saveDay:(k,ch)=>{const doc=HUB.col.doc('d-'+k);return ch&&doc.merge?doc.merge({items:ch}):doc.set({items:days[k]||[]})},
+  saveGoal:()=>HUB.col.doc('settings').set({goal:manual,auto,perKg:perKgV})};
 let chain=Promise.resolve();
 const persist=fn=>{chain=chain.then(fn).catch(()=>{$('note').textContent='Kunne ikke lagre akkurat nå. Det du har ført vises fortsatt, prøv å legge til igjen om litt.'})};
-const save=k=>persist(()=>store.saveDay(k));
+const save=(k,ch)=>persist(()=>store.saveDay(k,ch));
 
 function streak(){let n=0;const d=new Date();if(sum(key(d))<goal)d.setDate(d.getDate()-1);while(sum(key(d))>=goal){n++;d.setDate(d.getDate()-1)}return n}
 function best(){const ks=Object.keys(days).filter(k=>sum(k)>=goal).sort();let b=0,run=0,prev=null;for(const k of ks){const t=Date.parse(k+'T12:00:00');run=prev!==null&&Math.round((t-prev)/864e5)===1?run+1:1;if(run>b)b=run;prev=t}return b}
@@ -1114,13 +1187,17 @@ function perKg(){
 const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isNaN(n)?null:n};
 function render(){
   applyGoal();
-  const k=today(), tot=sum(k), p=Math.min(tot/goal,1), left=goal-tot;
-  $('today').textContent=new Date().toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long'});
+  const k=vd, isToday=k===today(), tot=sum(k), p=Math.min(tot/goal,1), left=goal-tot;
+  $('today').textContent=isToday?new Date().toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long'}):dayTxt(k);
+  $('pNext').disabled=isToday;$('pPrev').disabled=k<=shift(today(),-MAXBACK);$('pToday').hidden=isToday;
+  $('ofDay').textContent=isToday?'i dag':'denne dagen';
+  $('logH').textContent=isToday?'I dag':dayTxt(k).split(',')[0].replace(/^./,c=>c.toUpperCase());
   $('goalTxt').textContent=goal+(auto&&HUB.latestKg?' g · '+String(perKgV).replace('.',','):'');$('goalUnit').textContent=auto&&HUB.latestKg?' g/kg':' g';$('goal2').textContent=goal;$('tot').textContent=tot;
   $('ring').style.strokeDashoffset=CIRC*(1-p);
   $('dial').classList.toggle('done',tot>=goal);
   let hint=-1;
   if(!ready)$('msg').textContent='Henter loggen din …';
+  else if(!isToday)$('msg').textContent=tot===0?'Ingenting ført denne dagen. Legg til det du spiste.':left<=0?'Målet ble nådd denne dagen.':`${tot} g ført, ${left} g under målet.`;
   else if(tot===0)$('msg').textContent='Start dagen med protein til frokost.';
   else if(left<=0){const s=streak();$('msg').textContent=s>1?`Målet er nådd, ${s} dager på rad!`:'Målet er nådd for i dag!'}
   else{
@@ -1128,25 +1205,28 @@ function render(){
     const tip=bi>=0?` En porsjon ${L[bi][0].split(',')[0].toLowerCase()} holder.`:'';
     $('msg').textContent=p>=.5?`Bare ${left} g igjen.${tip}`:`${left} g igjen. Godt i gang!`;
   }
-  renderChips(chEdit?-1:hint);
+  renderChips(chEdit||!isToday?-1:hint);
   const list=(days[k]||[]).slice().reverse();
-  $('log').innerHTML=list.length?list.map(e=>`<li><span class="n">${esc(e.n)}</span><span class="t">${new Date(Number(e.t)||Date.now()).toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'})}</span><span class="g">${Number(e.g)||0} g</span><button class="x" data-id="${esc(e.id)}" aria-label="Fjern ${esc(e.n)}">×</button></li>`).join(''):'<li class="empty">Ingenting ført ennå i dag.</li>';
-  $('week').innerHTML=lastWeek().map(d=>{const dk=key(d),t=sum(dk),pc=Math.min(t/goal,1)*100;return `<div class="day${dk===k?' now':''}" title="${t} g"><div class="pbar${t>=goal?' hit':''}"><i style="height:${pc}%"></i></div><span>${esc(d.toLocaleDateString('nb-NO',{weekday:'short'}).replace('.',''))}</span></div>`}).join('');
+  $('log').innerHTML=list.length?list.map(e=>`<li><span class="n">${esc(e.n)}</span><span class="t">${new Date(Number(e.t)||Date.now()).toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'})}</span><span class="g">${Number(e.g)||0} g</span><button class="x" data-id="${esc(e.id)}" aria-label="Fjern ${esc(e.n)}">×</button></li>`).join(''):`<li class="empty">${isToday?'Ingenting ført ennå i dag.':'Ingenting ført denne dagen.'}</li>`;
+  $('week').innerHTML=lastWeek().map(d=>{const dk=key(d),t=sum(dk),pc=Math.min(t/goal,1)*100;return `<div class="day${dk===k?' now':''}" title="${t} g" data-d="${dk}" role="button" tabindex="0" aria-label="${esc(dayTxt(dk))}: ${t} g"><div class="pbar${t>=goal?' hit':''}"><i style="height:${pc}%"></i></div><span>${esc(d.toLocaleDateString('nb-NO',{weekday:'short'}).replace('.',''))}</span></div>`}).join('');
   $('streak').textContent=streak();$('wk').textContent=`${weekHits()} av 7`;$('best').textContent=best();
   HUB.changed();
 }
 
 function add(n,g){
   if(!ready)return;
-  const k=today(), before=sum(k);
-  (days[k]=days[k]||[]).push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,g,t:Date.now()});
-  save(k);render();
-  if(before<goal&&sum(k)>=goal)celebrate();
+  const k=vd, before=sum(k);
+  // A late entry for an earlier day gets that day's date with the time of day it was logged.
+  const now=new Date(),[y,m,d]=k.split('-').map(Number),t=k===today()?now.getTime():new Date(y,m-1,d,now.getHours(),now.getMinutes()).getTime();
+  const e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,g,t};
+  (days[k]=days[k]||[]).push(e);
+  save(k,{add:[e]});render();
+  if(k===today()&&before<goal&&sum(k)>=goal)celebrate();
 }
 function del(id){
-  const k=today(), list=days[k]||[], i=list.findIndex(e=>e.id===id);
+  const k=vd, list=days[k]||[], i=list.findIndex(e=>e.id===id);
   if(i<0)return;
-  lastDel={k,i,e:list.splice(i,1)[0]};save(k);render();
+  lastDel={k,i,e:list.splice(i,1)[0]};save(k,{del:[id]});render();
   $('undo').hidden=false;clearTimeout(undoT);undoT=setTimeout(()=>{$('undo').hidden=true;lastDel=null},6000);
 }
 
@@ -1179,23 +1259,28 @@ $('chEdit').addEventListener('click',()=>{chEdit=!chEdit;render()});
 $('chShow').addEventListener('click',()=>{hid=[];saveFoods();render()});
 $('own').addEventListener('submit',e=>{e.preventDefault();const n=$('ownN').value.trim()||'Annet',g=Math.round(Number($('ownG').value));if(g>0&&g<=300){if($('ownSave').checked&&n!=='Annet'){mine=mine.filter(m=>m.n!==n);mine.unshift({n:n.slice(0,40),g});saveFoods();$('ownSave').checked=false}add(n,g);$('ownN').value='';$('ownG').value=''}else $('ownG').focus()});
 $('log').addEventListener('click',e=>{const b=e.target.closest('.x');if(b)del(b.dataset.id)});
-$('undoBtn').addEventListener('click',()=>{if(!lastDel)return;const{k,i,e}=lastDel;(days[k]=days[k]||[]).splice(i,0,e);lastDel=null;$('undo').hidden=true;save(k);render()});
+$('undoBtn').addEventListener('click',()=>{if(!lastDel)return;const{k,i,e}=lastDel;(days[k]=days[k]||[]).splice(i,0,e);lastDel=null;$('undo').hidden=true;save(k,{add:[e]});render()});
 $('goalBtn').addEventListener('click',()=>{const b=$('goalBox');b.hidden=!b.hidden;$('goalBtn').setAttribute('aria-expanded',String(!b.hidden));$('goalIn').value=manual;$('autoIn').checked=auto;$('pkIn').value=perKgV;perKg();if(!b.hidden)$('goalIn').focus()});
 $('goalIn').addEventListener('input',perKg);$('autoIn').addEventListener('change',()=>{if(!$('autoIn').checked)$('goalIn').value=manual;perKg()});$('pkIn').addEventListener('input',perKg);
 $('goalBox').addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g){$('goalIn').value=g.dataset.g;perKg()}});
 $('goalForm').addEventListener('submit',e=>{e.preventDefault();if(!ready)return;const a=$('autoIn').checked,pk=num($('pkIn').value);
   if(a){if(!(pk>=1.2&&pk<=2.6)){$('pkIn').focus();return}auto=true;perKgV=Math.round(pk*10)/10}else auto=false;
   const v=a&&HUB.latestKg?manual:Math.round(Number($('goalIn').value));if(v>=30&&v<=300){manual=v;persist(()=>store.saveGoal());$('goalBox').hidden=true;$('goalBtn').setAttribute('aria-expanded','false');render()}});
-setInterval(()=>{if(today()!==shownDay){shownDay=today();render()}},60000);
+setInterval(()=>{if(today()!==shownDay){if(vd===shownDay)vd=today();shownDay=today();render()}},60000);
+const goDay=k=>{if(k>today()||k<shift(today(),-MAXBACK))return;vd=k;lastDel=null;$('undo').hidden=true;render()};
+$('pPrev').addEventListener('click',()=>goDay(shift(vd,-1)));
+$('pNext').addEventListener('click',()=>goDay(shift(vd,1)));
+$('pToday').addEventListener('click',()=>goDay(today()));
+$('week').addEventListener('click',e=>{const d=e.target.closest('[data-d]');if(d)goDay(d.dataset.d)});
+$('week').addEventListener('keydown',e=>{const d=e.target.closest('[data-d]');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();goDay(d.dataset.d)}});
 
 HUB.P={get goal(){return goal},get ready(){return ready},sum,key,render,best,streak};
 render();
 // Protein loads once, from the first answer, as the original app did with get().
 HUB.on((docs,isFirst)=>{
-  if(ready)return;
-  if(docs===null){store=local;local.load();try{loadFoods(JSON.parse(localStorage.getItem(FLS)))}catch(e){}$('note').textContent='Loggen lagres bare i denne nettleseren akkurat nå.'}
-  else if(isFirst){store=fromDocs(docs);loadFoods(docs.find(d=>d.id==='foods'));$('note').textContent='Loggen lagres på kontoen din, så den er den samme på mobil og PC.'}
-  else return;
+  if(store===local)return;
+  if(docs===null){if(ready)return;store=local;local.load();try{loadFoods(JSON.parse(localStorage.getItem(FLS)))}catch(e){}$('note').textContent='Loggen lagres bare i denne nettleseren akkurat nå.'}
+  else{store=dbStore;fromDocs(docs);loadFoods(docs.find(d=>d.id==='foods'));$('note').textContent='Loggen lagres på kontoen din, så den er den samme på mobil og PC.'}
   ready=true;render();
 });
 }
@@ -1362,12 +1447,11 @@ dz.addEventListener("drop",e=>{e.preventDefault();dz.classList.remove("over");co
 
 renderAll();
 HUB.on((docs,isFirst)=>{
-  if(mode!=="pending")return;
-  if(docs===null){mode="local";W=lsGet();try{GOAL=num(localStorage.getItem(GLS))}catch(e){GOAL=null}$("vnote").textContent="Veiingene lagres bare i denne nettleseren akkurat nå."}
-  else if(isFirst){mode="db";W={};const gm=docs.find(d=>d.id==="vmaal");GOAL=gm&&Number(gm.kg)>0?Number(gm.kg):null;
+  if(mode==="local")return;
+  if(docs===null){if(mode!=="pending")return;mode="local";W=lsGet();try{GOAL=num(localStorage.getItem(GLS))}catch(e){GOAL=null}$("vnote").textContent="Veiingene lagres bare i denne nettleseren akkurat nå."}
+  else{mode="db";W={};IMP={};VD=new Set();const gm=docs.find(d=>d.id==="vmaal");GOAL=gm&&Number(gm.kg)>0?Number(gm.kg):null;
     const im=docs.find(d=>d.id==="vimport");if(im&&im.days)for(const [day,v] of Object.entries(im.days)){if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Array.isArray(v)||!(Number(v[0])>0))continue;IMP[day]={kg:Number(v[0]),fat:v[1]!=null?Number(v[1]):null};W[day]={kg:Number(v[0]),src:"withings",...(v[1]!=null?{fat:Number(v[1])}:{})}}
     for(const d of docs)if(/^v-\d{4}-\d{2}-\d{2}$/.test(d.id)){const {id,...r}=d;W[id.slice(2)]=r;VD.add(id.slice(2))}$("vnote").textContent="Veiingene lagres på kontoen din sammen med trening og protein."}
-  else return;
   renderAll();
 });
 }
@@ -1385,7 +1469,8 @@ const nf=(v,d=1)=>Number(v).toFixed(d).replace(".",",");
 const sgn=v=>(v>0?"+":v<0?"−":"±")+nf(Math.abs(v))+" kg";
 let q=0,K={},kMode="pending";
 const KLS="kreatin.v1";
-function kSave(){if(kMode==="db")return HUB.col.doc("kreatin").set({days:K});try{localStorage.setItem(KLS,JSON.stringify(K))}catch(e){}return Promise.resolve()}
+// Only the day that changed is sent where storage can merge it, so another device's days are kept.
+function kSave(tk){if(kMode==="db"){const doc=HUB.col.doc("kreatin");return doc.merge?doc.merge({days:K[tk]?{set:{[tk]:K[tk]}}:{del:[tk]}}):doc.set({days:K})}try{localStorage.setItem(KLS,JSON.stringify(K))}catch(e){}return Promise.resolve()}
 function kStreak(){let n=0;const d=new Date();if(!K[key(d)])d.setDate(d.getDate()-1);while(K[key(d)]){n++;d.setDate(d.getDate()-1)}return n}
 function kRender(){
   const tk=key(new Date()),on=!!K[tk];
@@ -1396,12 +1481,11 @@ function kRender(){
   const wk=Object.keys(K).filter(k=>{const d=parseD(k),a=new Date();a.setHours(0,0,0,0);a.setDate(a.getDate()-6);return d>=a}).length;
   $("kTxt").textContent=on?`Bra! ${wk} av 7 dager siste uke. 3–5 g hver dag, også på hviledager.`:"3–5 g hver dag, også på hviledager. Tidspunktet spiller liten rolle.";
 }
-$("kBtn").addEventListener("click",()=>{if(kMode==="pending")return;const tk=key(new Date());if(K[tk])delete K[tk];else{K[tk]=Date.now();const b=$("kBtn");b.classList.remove("just");void b.offsetWidth;b.classList.add("just");const st=kStreak();if(st===7||st===30||st%50===0)HUB.cheer(st+" dager på rad med kreatin!","Jevnhet er det som virker.",true)}HUB.home();kSave().catch(()=>{$("kTxt").textContent="Kunne ikke lagre. Prøv igjen."})});
+$("kBtn").addEventListener("click",()=>{if(kMode==="pending")return;const tk=key(new Date());if(K[tk])delete K[tk];else{K[tk]=Date.now();const b=$("kBtn");b.classList.remove("just");void b.offsetWidth;b.classList.add("just");const st=kStreak();if(st===7||st===30||st%50===0)HUB.cheer(st+" dager på rad med kreatin!","Jevnhet er det som virker.",true)}HUB.home();kSave(tk).catch(()=>{$("kTxt").textContent="Kunne ikke lagre. Prøv igjen."})});
 HUB.on((docs,isFirst)=>{
-  if(kMode!=="pending")return;
-  if(docs===null){kMode="local";try{K=JSON.parse(localStorage.getItem(KLS))||{}}catch(e){K={}}}
-  else if(isFirst){kMode="db";const d=docs.find(x=>x.id==="kreatin");K={};if(d&&d.days&&typeof d.days==="object")for(const [k,v] of Object.entries(d.days))if(/^\d{4}-\d{2}-\d{2}$/.test(k))K[k]=Number(v)||1}
-  else return;
+  if(kMode==="local")return;
+  if(docs===null){if(kMode!=="pending")return;kMode="local";try{K=JSON.parse(localStorage.getItem(KLS))||{}}catch(e){K={}}}
+  else{kMode="db";const d=docs.find(x=>x.id==="kreatin");K={};if(d&&d.days&&typeof d.days==="object")for(const [k,v] of Object.entries(d.days))if(/^\d{4}-\d{2}-\d{2}$/.test(k))K[k]=Number(v)||1}
   HUB.home();
 });
 function kBest(){const ks=Object.keys(K).sort();let b=0,run=0,prev=null;for(const k of ks){const t=parseD(k).getTime();run=prev!==null&&Math.round((t-prev)/864e5)===1?run+1:1;if(run>b)b=run;prev=t}return b}
@@ -1416,18 +1500,19 @@ function flame(ws){const P=HUB.P,g=P.goal,tw=new Set(ws.map(w=>w.date));const ac
 const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6 11-11-1.4-1.4z"/></svg>';
 function hero(ws,wkDone,nx,L){
+  const PW=HUB.T.perWeek||3;
   const now=new Date(),h=now.getHours(),tk=key(now);
   $("hHi").textContent=h<5?"God natt":h<10?"God morgen":h<17?"God dag":h<23?"God kveld":"God natt";
   const P=HUB.P,tot=P.sum(tk),g=P.goal,kOn=!!K[tk],tr=ws.some(w=>w.date===tk);
   const pc=f=>(Math.min(Math.max(f,0),1)*100).toFixed(0)+"%";
-  $("rT").textContent=Math.min(wkDone,9)+"/3";$("sT").style.width=pc(wkDone/3);
+  $("rT").textContent=Math.min(wkDone,9)+"/"+PW;$("sT").style.width=pc(wkDone/PW);
   $("rP").textContent=tot+" g";$("rPl").textContent="av "+g+" g";$("sP").style.width=pc(tot/g);$("sP").parentNode.classList.toggle("hit",tot>=g);
   $("rK").textContent=kOn?"Tatt":"Nei";$("rKl").textContent="i dag";$("sK").style.width=kOn?"100%":"0%";$("rK").classList.toggle("ok",kOn);
   const fl=flame(ws);$("hFlameN").textContent=fl;$("hFlame").classList.toggle("off",!fl);
   $("hFlame").title=fl?fl+(fl===1?" aktiv dag":" aktive dager")+" på rad: økt, kreatin eller nådd proteinmål":"Ingen aktiv rekke ennå";
   const left=g-tot;
   $("hMsg").textContent=tr?"Sterk innsats i dag. Nå gjør hvile og protein resten.":
-    wkDone>=3?"Ukas tre økter er i boks. Nyt hviledagene, du har fortjent dem.":
+    wkDone>=PW?(PW===1?"Ukas økt er i boks.":`Ukas ${PW} økter er i boks.`)+" Nyt hviledagene, du har fortjent dem.":
     fl>=2?`${fl} dager på rad. Ikke bryt rekka nå!`:
     left>0&&P.ready?`${left} g protein igjen i dag. Du klarer det.`:"Klar for en ny dag?";
 }
@@ -1457,15 +1542,15 @@ function render(){
   const now=new Date(),tk=key(now);
   $("hDate").textContent=now.toLocaleDateString("nb-NO",{weekday:"long",day:"numeric",month:"long"});
   // Trening
-  const ws=T.workouts,doneToday=ws.filter(w=>w.date===tk);
+  const ws=T.workouts,doneToday=ws.filter(w=>w.date===tk),PW=T.perWeek||3;
   const nx=T.nextOkt();
   const m0=new Date(now);m0.setHours(0,0,0,0);m0.setDate(m0.getDate()-((m0.getDay()+6)%7));const wkDone=ws.filter(w=>parseD(w.date)>=m0).length;
   const done=doneToday.length>0,ko=done?doneToday[0].okt:nx,nEx=T.PLAN[nx].length,ups=T.ups?T.ups(nx):0;
   const hT=$("hT");hT.style.setProperty("--k",`var(--${ko})`);hT.classList.toggle("dark",!done&&(T.ON||{})[ko]==="#141414");hT.classList.toggle("done",done);
   hT.innerHTML=done
-    ?`<div><small>Dagens økt er gjort</small><b>Økt ${esc(doneToday.map(w=>w.okt).join(" og "))} ✓</b><span class="d">Neste gang: økt ${esc(nx)} · ${wkDone} av 3 denne uka</span></div><i>${CHECK}</i>`
+    ?`<div><small>Dagens økt er gjort</small><b>Økt ${esc(doneToday.map(w=>w.okt).join(" og "))} ✓</b><span class="d">Neste gang: økt ${esc(nx)} · ${wkDone} av ${PW} denne uka</span></div><i>${CHECK}</i>`
     :(()=>{const pv=T.preview?T.preview(nx):[],sh=pv.slice(0,4);
-      return `<div class="cta-top"><small>${wkDone>=3?"Neste uke":"Neste økt"}</small><span class="d">${nEx} øvelser${ups?` · <em>${ups} ${ups===1?"vekt går":"vekter går"} opp</em>`:""}</span></div><b>Økt ${esc(nx)}</b>`+
+      return `<div class="cta-top"><small>${wkDone>=PW?"Neste uke":"Neste økt"}</small><span class="d">${nEx} øvelser${ups?` · <em>${ups} ${ups===1?"vekt går":"vekter går"} opp</em>`:""}</span></div><b>Økt ${esc(nx)}</b>`+
       `<ul class="cta-ex">${sh.map(x=>`<li><span>${esc(x.n)}</span><em>${x.s}×${x.lo===x.hi?x.lo:x.lo+"–"+x.hi}${x.kg!=null&&!x.nokg?" · "+esc(nf(x.kg,x.kg%1?1:0))+" kg":""}</em></li>`).join("")}${pv.length>4?`<li class="cta-more">+ ${pv.length-4} til</li>`:""}</ul>`+
       `<span class="cta-go">${PLAY}Start økta</span>`})();
   hT.setAttribute("aria-label",done?"Dagens økt er gjort. Gå til trening":"Start økt "+nx);
@@ -1491,9 +1576,9 @@ function render(){
   const w0=wk(0),w1=wk(-1),w2=wk(-2);
   const dAvg=(x,y)=>x.avg!=null&&y.avg!=null?`<br><span style="font-size:13px">${esc(sgn(x.avg-y.avg))}</span>`:"";
   const kw=x=>{let n=0;for(let i=0;i<7;i++){const d=new Date(x.a);d.setDate(d.getDate()+i);if(K[key(d)])n++}return n};
-  $("hWk").textContent="Uke fra mandag "+w0.a.toLocaleDateString("nb-NO",{day:"numeric",month:"long"})+". Målet er 3 økter og protein-målet minst 5 av 7 dager.";
+  $("hWk").textContent="Uke fra mandag "+w0.a.toLocaleDateString("nb-NO",{day:"numeric",month:"long"})+". Målet er "+(PW===1?"1 økt":PW+" økter")+" og protein-målet minst 5 av 7 dager.";
   $("hTab").innerHTML=
-    `<tr><td>Økter</td><td><b>${w0.sess}</b> av 3</td><td class="mt">${w1.sess} av 3</td></tr>`+
+    `<tr><td>Økter</td><td><b>${w0.sess}</b> av ${PW}</td><td class="mt">${w1.sess} av ${PW}</td></tr>`+
     `<tr><td>Protein-mål nådd</td><td><b>${w0.hit}</b> av ${w0.cnt} d</td><td class="mt">${w1.hit} av 7 d</td></tr>`+
     `<tr><td>Kreatin tatt</td><td><b>${kw(w0)}</b> av ${w0.cnt} d</td><td class="mt">${kw(w1)} av 7 d</td></tr>`+
     `<tr><td>Snittvekt</td><td><b>${w0.avg!=null?esc(nf(w0.avg)):"–"}</b>${w0.avg!=null?" kg":""}${dAvg(w0,w1)}</td><td class="mt">${w1.avg!=null?esc(nf(w1.avg))+" kg":"–"}${dAvg(w1,w2)}</td></tr>`;
@@ -1542,12 +1627,12 @@ function weekSum(ws,L){
   let kd=0;for(let i=0;i<7;i++){const d=new Date(a);d.setDate(a.getDate()+i);if(K[key(d)])kd++}
   return {wk,last:dow===1,a,sess:sess.length,pavg:pn?Math.round(pt/pn):null,hit,dk,prs:[...new Set(prs)],kd}}
 function renderWeek(ws,L){
-  const W=weekSum(ws,L),c=$("hWkC");c.hidden=!W;if(!W)return;
+  const W=weekSum(ws,L),c=$("hWkC"),PW=HUB.T.perWeek||3;c.hidden=!W;if(!W)return;
   const b=new Date(W.a);b.setDate(b.getDate()+6);const f=d=>d.toLocaleDateString("nb-NO",{day:"numeric",month:"short"});
   $("hWkS").textContent=f(W.a)+" – "+f(b);$("hWkT").textContent=W.last?"Forrige uke":"Uka di";
-  $("hWkG").innerHTML=`<div><b>${W.sess} av 3</b><span>økter</span></div><div><b>${W.pavg!=null?W.pavg+" g":"–"}</b><span>snitt protein per dag</span></div>`+
+  $("hWkG").innerHTML=`<div><b>${W.sess} av ${PW}</b><span>økter</span></div><div><b>${W.pavg!=null?W.pavg+" g":"–"}</b><span>snitt protein per dag</span></div>`+
     `<div><b style="color:${W.dk==null?"inherit":W.dk<=0?"var(--go)":"var(--A)"}">${W.dk==null?"–":esc(sgn(W.dk))}</b><span>vektendring</span></div><div><b style="color:var(--C)">${W.prs.length}</b><span>${W.prs.length===1?"ny rekord":"nye rekorder"}</span></div>`;
-  $("hWkP").textContent=(W.sess>=3?"Alle tre øktene er gjort. Sterk uke! ":W.sess?`${W.sess} ${W.sess===1?"økt":"økter"} er i boks. `:"Ingen økter denne uka. Ny sjanse fra mandag. ")+
+  $("hWkP").textContent=(W.sess>=PW?(PW===1?"Ukas økt er gjort. ":"Alle "+PW+" øktene er gjort. ")+"Sterk uke! ":W.sess?`${W.sess} ${W.sess===1?"økt":"økter"} er i boks. `:"Ingen økter denne uka. Ny sjanse fra mandag. ")+
     (W.prs.length?"Rekord i "+W.prs.slice(0,3).join(", ")+". ":"")+`Kreatin ${W.kd} av 7 dager, proteinmålet nådd ${W.hit} ${W.hit===1?"dag":"dager"}.`}
 $("hWkX").addEventListener("click",()=>{const W=weekSum(HUB.T.workouts,HUB.V.list());if(W)try{localStorage.setItem("ukesum.skjult",W.wk)}catch(e){}$("hWkC").hidden=true});
 
@@ -1644,31 +1729,84 @@ addEventListener("hashchange",()=>{show();scrollTo(0,0)});show();
 
 // Supabase adapter with the same shape the app used for Claude's db:
 // col.doc(id).set(data) / .delete() and col.onSnapshot(cb, err) delivering {docs:[{id, data()}]}.
+// Every write goes into a queue on this phone first (localStorage) and is sent from there, so
+// nothing is lost without network: the queue is sent again when the network is back. Until a
+// write has reached the server, it is laid over what the server returns, so the app shows it.
+// doc(id).merge(change) changes part of a document (one protein entry, one creatine day) on top of
+// the server's current copy, so two phones that log the same day do not overwrite each other.
 function sbCollection(sb,uid){
+  const QK="tk.queue."+uid,CK="tk.cache."+uid;
+  let Q=[],rows=null,cb=null,flushing=null,loadN=0;
+  try{Q=JSON.parse(localStorage.getItem(QK))||[]}catch(e){Q=[]}
+  try{localStorage.removeItem("tk.cache")}catch(e){} // old cache key, shared by every user of the phone
+  const saveQ=()=>{try{localStorage.setItem(QK,JSON.stringify(Q))}catch(e){}};
+  const retry=e=>{const m=String(e&&(e.message||e.code)||e);return !navigator.onLine||/fetch|network|load failed|timed? ?out|jwt|401|503|502|504/i.test(m)};
+  const bar=()=>{const el=document.getElementById("syncBar");if(!el)return;const n=Q.length;
+    el.hidden=!n&&navigator.onLine;
+    el.textContent=n?(n===1?"1 endring":n+" endringer")+" venter på nett. De sendes automatisk.":"Uten nett: viser siste lagrede kopi."};
+  // change.items: {add:[entry with id], del:[id]} for a list of entries; change.days: {set:{day:v}, del:[day]} for a map.
+  const merged=(cur,ch)=>{const d={...(cur&&typeof cur==="object"?cur:{})};
+    if(ch.items){const L=(Array.isArray(d.items)?d.items:[]).filter(e=>!(ch.items.del||[]).includes(e&&e.id));
+      for(const e of ch.items.add||[]){const i=L.findIndex(x=>x&&x.id===e.id);if(i<0)L.push(e);else L[i]=e}
+      d.items=L.sort((a,b)=>(Number(a&&a.t)||0)-(Number(b&&b.t)||0))}
+    if(ch.days){const D={...(d.days&&typeof d.days==="object"?d.days:{})};Object.assign(D,ch.days.set||{});for(const k of ch.days.del||[])delete D[k];d.days=D}
+    return d};
+  const apply=(m,o)=>{if(o.op==="set")m.set(o.id,o.data);else if(o.op==="del")m.delete(o.id);else m.set(o.id,merged(m.get(o.id),o.ch))};
+  const view=()=>{const m=new Map((rows||[]).map(r=>[r.id,r.data]));for(const o of Q)apply(m,o);
+    return [...m].sort((x,y)=>x[0]<y[0]?-1:x[0]>y[0]?1:0).map(([id,data])=>({id,data:()=>data}))};
+  const emit=()=>{if(cb&&rows){cb({docs:view()});bar()}};
+  async function flush(){
+    if(flushing)return flushing;
+    flushing=(async()=>{
+      while(Q.length){const o=Q[0];let error=null,data=o.data;
+        try{
+          if(o.op==="merge"){const r=await sb.from("docs").select("data").eq("user_id",uid).eq("id",o.id).maybeSingle();
+            if(r.error)throw r.error;data=merged(r.data&&r.data.data,o.ch)}
+          ({error}=o.op==="del"
+            ?await sb.from("docs").delete().eq("user_id",uid).eq("id",o.id)
+            :await sb.from("docs").upsert({user_id:uid,id:o.id,data,updated_at:new Date(o.at).toISOString()}));
+        }catch(e){error=e}
+        if(error&&retry(error))break;          // still offline: keep it and try later
+        if(error)console.error("Lagring avvist",o.id,error);   // refused by the server: drop it so the queue moves on
+        if(rows&&!error){const i=rows.findIndex(r=>r.id===o.id);if(o.op==="del"){if(i>=0)rows.splice(i,1)}else if(i<0)rows.push({id:o.id,data});else rows[i]={id:o.id,data}}
+        if(Q[0]===o){Q.shift();saveQ()}
+      }
+      bar();
+    })().finally(()=>{flushing=null});
+    return flushing;
+  }
+  // A whole-document write replaces what is queued for that document; a merge comes on top of it.
+  const put=o=>{o.at=Date.now();if(o.op!=="merge")Q=Q.filter(x=>x.id!==o.id);Q.push(o);saveQ();emit();return flush()};
+  async function load(){
+    const n=++loadN;await flush();
+    const got=[];
+    for(let from=0;;from+=1000){
+      const {data,error}=await sb.from("docs").select("id,data").eq("user_id",uid).order("id").range(from,from+999);
+      if(error)throw error;got.push(...data);if(data.length<1000)break;
+    }
+    if(n!==loadN)return;   // a newer load has started; let that one deliver
+    rows=got;try{localStorage.setItem(CK,JSON.stringify(rows))}catch(e){}
+    emit();
+  }
+  let t=0;const soon=()=>{clearTimeout(t);t=setTimeout(()=>load().catch(()=>bar()),400)};
   return {
     doc:id=>({
-      set:async data=>{const {error}=await sb.from("docs").upsert({user_id:uid,id,data,updated_at:new Date().toISOString()});if(error)throw error},
-      delete:async()=>{const {error}=await sb.from("docs").delete().eq("user_id",uid).eq("id",id);if(error)throw error}
+      set:data=>put({op:"set",id,data:JSON.parse(JSON.stringify(data))}),
+      delete:()=>put({op:"del",id}),
+      merge:ch=>put({op:"merge",id,ch:JSON.parse(JSON.stringify(ch))})
     }),
-    onSnapshot(cb,onErr){
-      let t=0;
-      const load=async()=>{
-        const rows=[];
-        for(let from=0;;from+=1000){
-          const {data,error}=await sb.from("docs").select("id,data").eq("user_id",uid).order("id").range(from,from+999);
-          if(error)throw error;rows.push(...data);if(data.length<1000)break;
-        }
-        try{localStorage.setItem("tk.cache",JSON.stringify(rows))}catch(e){}
-        cb({docs:rows.map(r=>({id:r.id,data:()=>r.data}))});
-      };
-      load().catch(e=>{
-        // offline: show the last copy this phone saw
-        let rows=null;try{rows=JSON.parse(localStorage.getItem("tk.cache"))}catch(x){}
-        if(rows){cb({docs:rows.map(r=>({id:r.id,data:()=>r.data}))});document.getElementById("status").textContent="Uten nett: viser siste lagrede kopi. Nye føringer lagres når nettet er tilbake."}
-        else onErr&&onErr(e);
-      });
-      sb.channel("docs-"+uid).on("postgres_changes",{event:"*",schema:"public",table:"docs",filter:"user_id=eq."+uid},()=>{clearTimeout(t);t=setTimeout(()=>load().catch(()=>{}),400)}).subscribe();
-      addEventListener("online",()=>load().catch(()=>{}));
+    onSnapshot(fn,onErr){
+      cb=fn;
+      // Start at once from the copy this phone saw last time; the server's answer follows.
+      try{const c=JSON.parse(localStorage.getItem(CK));if(Array.isArray(c)){rows=c;emit()}}catch(e){}
+      // No copy on this phone yet and no answer: keep trying instead of starting with empty data.
+      const first=()=>load().catch(e=>{bar();if(!rows){onErr&&onErr(e);setTimeout(first,15000)}});first();
+      sb.channel("docs-"+uid).on("postgres_changes",{event:"*",schema:"public",table:"docs",filter:"user_id=eq."+uid},soon).subscribe();
+      addEventListener("online",soon);
+      addEventListener("offline",bar);
+      // A phone keeps the app open in the background for days: fetch fresh data when it comes back.
+      document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")soon()});
+      setInterval(()=>{if(Q.length)flush().catch(()=>{})},30000);
     }
   };
 }
@@ -1682,13 +1820,13 @@ function sbCollection(sb,uid){
     if(HUB.started)return;HUB.started=true;$("login").hidden=true;
     const uid=session.user.id;$("whoEmail").textContent=session.user.email||"";HUB.uid=uid;setTimeout(()=>(HUB.userFns||[]).forEach(f=>{try{f()}catch(e){console.error(e)}}),0);
     HUB.col=sbCollection(sb,uid);HUB.mode="db";let first=true;
+    // Signed in, the data always belongs to the account: never fall back to storing in this browser only.
     const slow=setTimeout(()=>{if(first){HUB.onSlow&&HUB.onSlow()}},10000);
-    const fb=setTimeout(()=>{if(first)for(const f of HUB.subs.slice(1))try{f(null,true)}catch(e){}},10000);
     HUB.col.onSnapshot(snap=>{
       const docs=snap.docs.map(d=>({...d.data(),id:d.id}));
-      const isFirst=first;first=false;clearTimeout(slow);clearTimeout(fb);
+      const isFirst=first;first=false;clearTimeout(slow);
       HUB.emit(docs,isFirst);
-    },err=>{clearTimeout(slow);HUB.onErr&&HUB.onErr();if(first){first=false;for(const f of HUB.subs.slice(1))try{f(null,true)}catch(e){}}});
+    },err=>{clearTimeout(slow);HUB.onErr&&HUB.onErr()});
   };
   const {data:{session}}=await sb.auth.getSession();
   if(session)start(session);else $("login").hidden=false;

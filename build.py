@@ -70,6 +70,8 @@ rep('<nav class="nav" aria-label="Faner">', '''<div class="login" id="login" hid
   <div class="err" id="lgErr" role="alert"></div>
 </form>
 </div>
+<div id="syncBar" role="status" hidden></div>
+<style>#syncBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));z-index:15;max-width:calc(100% - 24px);background:#2a2f3a;color:#f4f4f2;border:1px solid #3a3f4a;border-radius:999px;padding:6px 14px;font:600 13px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none}#syncBar[hidden]{display:none}</style>
 <nav class="nav" aria-label="Faner">''')
 
 # --- storage: Supabase instead of window.claude ---
@@ -77,31 +79,84 @@ start = s.index('(async()=>{\n  let db=null,user=null;')
 end = s.index('})();', start) + len('})();')
 s = s[:start] + r'''// Supabase adapter with the same shape the app used for Claude's db:
 // col.doc(id).set(data) / .delete() and col.onSnapshot(cb, err) delivering {docs:[{id, data()}]}.
+// Every write goes into a queue on this phone first (localStorage) and is sent from there, so
+// nothing is lost without network: the queue is sent again when the network is back. Until a
+// write has reached the server, it is laid over what the server returns, so the app shows it.
+// doc(id).merge(change) changes part of a document (one protein entry, one creatine day) on top of
+// the server's current copy, so two phones that log the same day do not overwrite each other.
 function sbCollection(sb,uid){
+  const QK="tk.queue."+uid,CK="tk.cache."+uid;
+  let Q=[],rows=null,cb=null,flushing=null,loadN=0;
+  try{Q=JSON.parse(localStorage.getItem(QK))||[]}catch(e){Q=[]}
+  try{localStorage.removeItem("tk.cache")}catch(e){} // old cache key, shared by every user of the phone
+  const saveQ=()=>{try{localStorage.setItem(QK,JSON.stringify(Q))}catch(e){}};
+  const retry=e=>{const m=String(e&&(e.message||e.code)||e);return !navigator.onLine||/fetch|network|load failed|timed? ?out|jwt|401|503|502|504/i.test(m)};
+  const bar=()=>{const el=document.getElementById("syncBar");if(!el)return;const n=Q.length;
+    el.hidden=!n&&navigator.onLine;
+    el.textContent=n?(n===1?"1 endring":n+" endringer")+" venter på nett. De sendes automatisk.":"Uten nett: viser siste lagrede kopi."};
+  // change.items: {add:[entry with id], del:[id]} for a list of entries; change.days: {set:{day:v}, del:[day]} for a map.
+  const merged=(cur,ch)=>{const d={...(cur&&typeof cur==="object"?cur:{})};
+    if(ch.items){const L=(Array.isArray(d.items)?d.items:[]).filter(e=>!(ch.items.del||[]).includes(e&&e.id));
+      for(const e of ch.items.add||[]){const i=L.findIndex(x=>x&&x.id===e.id);if(i<0)L.push(e);else L[i]=e}
+      d.items=L.sort((a,b)=>(Number(a&&a.t)||0)-(Number(b&&b.t)||0))}
+    if(ch.days){const D={...(d.days&&typeof d.days==="object"?d.days:{})};Object.assign(D,ch.days.set||{});for(const k of ch.days.del||[])delete D[k];d.days=D}
+    return d};
+  const apply=(m,o)=>{if(o.op==="set")m.set(o.id,o.data);else if(o.op==="del")m.delete(o.id);else m.set(o.id,merged(m.get(o.id),o.ch))};
+  const view=()=>{const m=new Map((rows||[]).map(r=>[r.id,r.data]));for(const o of Q)apply(m,o);
+    return [...m].sort((x,y)=>x[0]<y[0]?-1:x[0]>y[0]?1:0).map(([id,data])=>({id,data:()=>data}))};
+  const emit=()=>{if(cb&&rows){cb({docs:view()});bar()}};
+  async function flush(){
+    if(flushing)return flushing;
+    flushing=(async()=>{
+      while(Q.length){const o=Q[0];let error=null,data=o.data;
+        try{
+          if(o.op==="merge"){const r=await sb.from("docs").select("data").eq("user_id",uid).eq("id",o.id).maybeSingle();
+            if(r.error)throw r.error;data=merged(r.data&&r.data.data,o.ch)}
+          ({error}=o.op==="del"
+            ?await sb.from("docs").delete().eq("user_id",uid).eq("id",o.id)
+            :await sb.from("docs").upsert({user_id:uid,id:o.id,data,updated_at:new Date(o.at).toISOString()}));
+        }catch(e){error=e}
+        if(error&&retry(error))break;          // still offline: keep it and try later
+        if(error)console.error("Lagring avvist",o.id,error);   // refused by the server: drop it so the queue moves on
+        if(rows&&!error){const i=rows.findIndex(r=>r.id===o.id);if(o.op==="del"){if(i>=0)rows.splice(i,1)}else if(i<0)rows.push({id:o.id,data});else rows[i]={id:o.id,data}}
+        if(Q[0]===o){Q.shift();saveQ()}
+      }
+      bar();
+    })().finally(()=>{flushing=null});
+    return flushing;
+  }
+  // A whole-document write replaces what is queued for that document; a merge comes on top of it.
+  const put=o=>{o.at=Date.now();if(o.op!=="merge")Q=Q.filter(x=>x.id!==o.id);Q.push(o);saveQ();emit();return flush()};
+  async function load(){
+    const n=++loadN;await flush();
+    const got=[];
+    for(let from=0;;from+=1000){
+      const {data,error}=await sb.from("docs").select("id,data").eq("user_id",uid).order("id").range(from,from+999);
+      if(error)throw error;got.push(...data);if(data.length<1000)break;
+    }
+    if(n!==loadN)return;   // a newer load has started; let that one deliver
+    rows=got;try{localStorage.setItem(CK,JSON.stringify(rows))}catch(e){}
+    emit();
+  }
+  let t=0;const soon=()=>{clearTimeout(t);t=setTimeout(()=>load().catch(()=>bar()),400)};
   return {
     doc:id=>({
-      set:async data=>{const {error}=await sb.from("docs").upsert({user_id:uid,id,data,updated_at:new Date().toISOString()});if(error)throw error},
-      delete:async()=>{const {error}=await sb.from("docs").delete().eq("user_id",uid).eq("id",id);if(error)throw error}
+      set:data=>put({op:"set",id,data:JSON.parse(JSON.stringify(data))}),
+      delete:()=>put({op:"del",id}),
+      merge:ch=>put({op:"merge",id,ch:JSON.parse(JSON.stringify(ch))})
     }),
-    onSnapshot(cb,onErr){
-      let t=0;
-      const load=async()=>{
-        const rows=[];
-        for(let from=0;;from+=1000){
-          const {data,error}=await sb.from("docs").select("id,data").eq("user_id",uid).order("id").range(from,from+999);
-          if(error)throw error;rows.push(...data);if(data.length<1000)break;
-        }
-        try{localStorage.setItem("tk.cache",JSON.stringify(rows))}catch(e){}
-        cb({docs:rows.map(r=>({id:r.id,data:()=>r.data}))});
-      };
-      load().catch(e=>{
-        // offline: show the last copy this phone saw
-        let rows=null;try{rows=JSON.parse(localStorage.getItem("tk.cache"))}catch(x){}
-        if(rows){cb({docs:rows.map(r=>({id:r.id,data:()=>r.data}))});document.getElementById("status").textContent="Uten nett: viser siste lagrede kopi. Nye føringer lagres når nettet er tilbake."}
-        else onErr&&onErr(e);
-      });
-      sb.channel("docs-"+uid).on("postgres_changes",{event:"*",schema:"public",table:"docs",filter:"user_id=eq."+uid},()=>{clearTimeout(t);t=setTimeout(()=>load().catch(()=>{}),400)}).subscribe();
-      addEventListener("online",()=>load().catch(()=>{}));
+    onSnapshot(fn,onErr){
+      cb=fn;
+      // Start at once from the copy this phone saw last time; the server's answer follows.
+      try{const c=JSON.parse(localStorage.getItem(CK));if(Array.isArray(c)){rows=c;emit()}}catch(e){}
+      // No copy on this phone yet and no answer: keep trying instead of starting with empty data.
+      const first=()=>load().catch(e=>{bar();if(!rows){onErr&&onErr(e);setTimeout(first,15000)}});first();
+      sb.channel("docs-"+uid).on("postgres_changes",{event:"*",schema:"public",table:"docs",filter:"user_id=eq."+uid},soon).subscribe();
+      addEventListener("online",soon);
+      addEventListener("offline",bar);
+      // A phone keeps the app open in the background for days: fetch fresh data when it comes back.
+      document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")soon()});
+      setInterval(()=>{if(Q.length)flush().catch(()=>{})},30000);
     }
   };
 }
@@ -115,13 +170,13 @@ function sbCollection(sb,uid){
     if(HUB.started)return;HUB.started=true;$("login").hidden=true;
     const uid=session.user.id;$("whoEmail").textContent=session.user.email||"";HUB.uid=uid;setTimeout(()=>(HUB.userFns||[]).forEach(f=>{try{f()}catch(e){console.error(e)}}),0);
     HUB.col=sbCollection(sb,uid);HUB.mode="db";let first=true;
+    // Signed in, the data always belongs to the account: never fall back to storing in this browser only.
     const slow=setTimeout(()=>{if(first){HUB.onSlow&&HUB.onSlow()}},10000);
-    const fb=setTimeout(()=>{if(first)for(const f of HUB.subs.slice(1))try{f(null,true)}catch(e){}},10000);
     HUB.col.onSnapshot(snap=>{
       const docs=snap.docs.map(d=>({...d.data(),id:d.id}));
-      const isFirst=first;first=false;clearTimeout(slow);clearTimeout(fb);
+      const isFirst=first;first=false;clearTimeout(slow);
       HUB.emit(docs,isFirst);
-    },err=>{clearTimeout(slow);HUB.onErr&&HUB.onErr();if(first){first=false;for(const f of HUB.subs.slice(1))try{f(null,true)}catch(e){}}});
+    },err=>{clearTimeout(slow);HUB.onErr&&HUB.onErr()});
   };
   const {data:{session}}=await sb.auth.getSession();
   if(session)start(session);else $("login").hidden=false;
