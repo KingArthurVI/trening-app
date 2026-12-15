@@ -185,10 +185,20 @@ button{cursor:pointer}
     <div class="wkc-g" id="hWkG"></div>
     <p id="hWkP"></p>
   </section>
-  <section class="strip" aria-label="Status i dag">
-    <div><small>Økter</small><b id="rT">0/3</b><span>denne uka</span><i class="sb"><i id="sT"></i></i></div>
-    <div><small>Protein</small><b id="rP">0 g</b><span id="rPl">av 120 g</span><i class="sb"><i id="sP"></i></i></div>
-    <div><small>Kreatin</small><b id="rK">–</b><span id="rKl">i dag</span><i class="sb"><i id="sK"></i></i></div>
+  <section class="ringc" aria-label="Status i dag">
+    <svg viewBox="0 0 180 180" aria-hidden="true">
+      <circle cx="90" cy="90" r="78" fill="none" stroke="var(--acc)" stroke-opacity=".18" stroke-width="16"/>
+      <circle id="ringT" cx="90" cy="90" r="78" fill="none" stroke="var(--acc)" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 490.1"/>
+      <circle cx="90" cy="90" r="58" fill="none" stroke="var(--red)" stroke-opacity=".18" stroke-width="16"/>
+      <circle id="ringP" cx="90" cy="90" r="58" fill="none" stroke="var(--red)" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 364.4"/>
+      <circle cx="90" cy="90" r="38" fill="none" stroke="var(--kr)" stroke-opacity=".18" stroke-width="16"/>
+      <circle id="ringK" cx="90" cy="90" r="38" fill="none" stroke="var(--kr)" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 238.8"/>
+    </svg>
+    <ul class="rleg">
+      <li class="rl-t"><small>Økter</small><b id="rT">0/3</b> <span>denne uka</span><i class="sb" hidden><i id="sT"></i></i></li>
+      <li class="rl-p"><small>Protein</small><b id="rP">0 g</b> <span id="rPl">av 120 g</span><i class="sb" hidden><i id="sP"></i></i></li>
+      <li class="rl-k"><small>Kreatin</small><b id="rK">–</b> <span id="rKl">i dag</span><i class="sb" hidden><i id="sK"></i></i></li>
+    </ul>
   </section>
   <a class="cta" href="#trening" id="hT"></a>
   <div class="minis">
@@ -815,7 +825,27 @@ body{font-family:Inter,system-ui,sans-serif;font-size:15px}
 .wkc-g b{font-size:20px;white-space:nowrap}
 .bd b{font-size:14px}
 .ptop{flex-wrap:nowrap}.ptop p{font-size:14px;white-space:nowrap}.ppill{white-space:nowrap}
-.chip{font-size:14px;padding:10px 12px}
+.chip{font-size:14px;padding:10px 10px 10px 14px}
+/* ringer på «I dag» */
+.ringc{gap:20px}
+.ringc svg{width:140px;height:140px}
+.ringc svg circle{transition:stroke-dasharray 1s cubic-bezier(.2,.8,.2,1)}
+.rleg{gap:12px}
+.rleg li{line-height:1.2}
+.rleg small{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.rleg b{display:inline;font-size:24px}
+.rleg b.ok{color:var(--ink)}
+.rl-t small{color:#FF8F66}.rl-p small{color:var(--red)}.rl-k small{color:#C7AAFF}
+/* hurtigknapper for protein: navn, gram under, pluss til høyre */
+.chip{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;min-height:64px}
+.chip span{grid-column:1;line-height:1.25}
+.chip b{grid-column:1;grid-row:2;font-family:"Space Grotesk",sans-serif}
+.chip::after{content:"+";grid-column:2;grid-row:1/3;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red);font-size:20px;line-height:1}
+.chips.edit .chip::after{content:"×";background:var(--card2);color:var(--mut)}
+/* kreatin-uka som små brikker */
+.kdots i{width:22px;height:18px}
+/* fullførte sett */
+.st.ok{background:color-mix(in srgb,var(--acc) 12%,transparent);border-radius:14px;padding-left:8px;padding-right:8px}
 </style>
 <canvas id="party" aria-hidden="true"></canvas>
 <div class="ptoast" id="ptoast" role="status" aria-live="polite"></div>
@@ -1574,6 +1604,8 @@ function hero(ws,wkDone,nx,L){
   $("rT").textContent=Math.min(wkDone,9)+"/"+PW;$("sT").style.width=pc(wkDone/PW);
   $("rP").textContent=tot+" g";$("rPl").textContent="av "+g+" g";$("sP").style.width=pc(tot/g);$("sP").parentNode.classList.toggle("hit",tot>=g);
   $("rK").textContent=kOn?"Tatt":"Nei";$("rKl").textContent="i dag";$("sK").style.width=kOn?"100%":"0%";$("rK").classList.toggle("ok",kOn);
+  const ring=(id,f,c)=>{const e=$(id);if(e){e.setAttribute("stroke-dasharray",(Math.max(0,Math.min(1,f))*c).toFixed(1)+" "+c);e.style.opacity=f>0?1:0}};
+  ring("ringT",wkDone/PW,490.1);ring("ringP",g?tot/g:0,364.4);ring("ringK",kOn?1:0,238.8);
   const fl=flame(ws);$("hFlameN").textContent=fl;$("hFlame").classList.toggle("off",!fl);
   $("hFlame").title=fl?fl+(fl===1?" aktiv dag":" aktive dager")+" på rad: økt, kreatin eller nådd proteinmål":"Ingen aktiv rekke ennå";
   const left=g-tot;
@@ -1618,7 +1650,7 @@ function render(){
     :(()=>{const pv=T.preview?T.preview(nx):[],sh=pv.slice(0,4);
       return `<div class="cta-top"><small>${wkDone>=PW?"Neste uke":"Neste økt"}</small><span class="d">${nEx} øvelser${ups?` · <em>${ups} ${ups===1?"vekt går":"vekter går"} opp</em>`:""}</span></div><b>Økt ${esc(nx)}</b>`+
       `<ul class="cta-ex">${sh.map(x=>`<li><span>${esc(x.n)}</span><em>${x.s}×${x.lo===x.hi?x.lo:x.lo+"–"+x.hi}${x.kg!=null&&!x.nokg?" · "+esc(nf(x.kg,x.kg%1?1:0))+" kg":""}</em></li>`).join("")}${pv.length>4?`<li class="cta-more">+ ${pv.length-4} til</li>`:""}</ul>`+
-      `<span class="cta-go">${PLAY}Start økta</span>`})();
+      `<span class="cta-go">${PLAY}Start økt ${esc(nx)}</span>`})();
   hT.setAttribute("aria-label",done?"Dagens økt er gjort. Gå til trening":"Start økt "+nx);
   const tot=P.sum(tk),g=P.goal;
   // Vekt
