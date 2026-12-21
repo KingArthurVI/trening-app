@@ -299,6 +299,59 @@ form.own .add{grid-column:1/-1;order:3}.savechk{grid-column:1/-1;display:flex;al
 .ptoast{position:fixed;left:50%;bottom:calc(var(--tab) + 24px);transform:translate(-50%,160%);background:var(--ink);color:var(--bg);padding:16px 22px;border-radius:10px;font-weight:800;font-size:20px;line-height:1.25;width:max-content;max-width:min(92vw,460px);text-align:center;transition:transform .45s cubic-bezier(.2,.9,.3,1.2);z-index:8}
 .ptoast.on{transform:translate(-50%,0)}.ptoast:not(.on){visibility:hidden;transition:transform .45s,visibility 0s .45s}
 .ptoast small{display:block;font-weight:500;font-size:15px;margin-top:4px}
+/* Ryddig: det viktigste åpent, resten bak ett trykk */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.mer{border-top:1px solid var(--line);padding:0}
+.mer>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:64px;font-weight:700}
+.mer>summary::-webkit-details-marker{display:none}
+.mer>summary h2{margin:0;font-size:20px}
+.mer>summary::after{content:"";width:10px;height:10px;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(45deg);margin:-6px 4px 0 12px;flex:none;transition:transform .2s}
+.mer[open]>summary::after{transform:rotate(-135deg);margin-top:6px}
+.mer[open]{padding-bottom:24px}.mer p.s{margin-top:0}
+.lofter{border:0;padding:0!important}.lofter>summary{max-width:680px;margin:0 auto;padding-right:16px}.lofter>summary .wrap{margin:0}
+.nextb{margin:20px 0 24px}
+section.vsec{padding-bottom:28px}
+.stang .ny{animation:paa .65s cubic-bezier(.3,.9,.3,1) both;animation-delay:calc(var(--j)*.16s + .1s)}
+@keyframes paa{0%{transform:translateX(320px)}72%{transform:none}84%{transform:translateX(5px)}100%{transform:none}}
+.stcap{font-size:16px}
+.cta{padding-top:10px}.cta b small{font-size:.38em;letter-spacing:-.01em}
+.hook{display:block;margin-top:6px;font-size:21px;line-height:1.25;font-weight:700;text-wrap:balance}
+.krow{flex-direction:row;justify-content:space-between;align-items:center;margin:0 0 14px}
+.kbtn{order:0;height:50px;padding:0 20px;flex:none}.ks{font-weight:500;font-size:14px;color:var(--mut)}
+.hc p:empty{display:none}.kdots i{height:14px}
+/* Trening: ett sett om gangen i stort */
+.top .tabs{flex:1;margin:0}.top .info{width:50px;height:50px}
+.rule{padding:12px 0 4px;font-size:15px}.rule p{margin:12px 0 0}.rule .meta{margin:0 0 8px}
+.exnav{padding-top:8px}
+.last strong{display:block;margin-top:6px;font-size:18px;font-weight:800}
+.st:not(.ok) .plus{display:none}.sl:not(:has(.rek:not([hidden]))){display:none}
+.st.ok .stp button,.st:not(.ok) ~ .st .stp button{visibility:hidden;width:12px}
+.fin span{display:none}
+.st:not(.ok) ~ .st:not(.ok){color:var(--mut)}.st:not(.ok) ~ .st:not(.ok) .fin{background:none}
+.st:not(.ok):not(.st:not(.ok) ~ .st){padding:12px 10px 10px}
+.st:not(.ok):not(.st:not(.ok) ~ .st) .srow{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px 6px}
+.st:not(.ok):not(.st:not(.ok) ~ .st) .srow.nk{grid-template-columns:minmax(0,1fr)}
+.st:not(.ok):not(.st:not(.ok) ~ .st) .sn{display:none}
+.st:not(.ok):not(.st:not(.ok) ~ .st) .stp button{width:42px;height:68px;font-size:32px}
+.st:not(.ok):not(.st:not(.ok) ~ .st) .stp input{height:68px;font-size:clamp(36px,11vw,46px);font-weight:900;letter-spacing:-.05em}
+.st:not(.ok):not(.st:not(.ok) ~ .st) .fin{grid-column:1/-1;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800;font-size:18px;background:var(--cur);color:var(--on)}
+.st:not(.ok):not(.st:not(.ok) ~ .st) .fin span{display:inline}
+.ex-pn button{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 14px}
+#exPrev{flex:0 0 52px;font-size:24px}#exPrev:disabled,#exNext[hidden]{display:none}
+body:not(.har-sett) .bar{display:none}
+body.t-on:not(.har-sett){padding-bottom:calc(var(--tab) + env(safe-area-inset-bottom,0px) + 16px)}
+/* Avslutningen */
+.ferdig{position:fixed;inset:0;z-index:11;background:var(--k);color:var(--on);overflow:hidden auto;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--sat) + 24px) 0 calc(24px + env(safe-area-inset-bottom,0px))}
+.ferdig[hidden]{display:none}.ferdig .wrap{width:100%}.ferdig .stang{flex:none;margin:0 0 24px}
+.ferdig h2{font-size:clamp(36px,11vw,64px);font-weight:900;font-stretch:120%;letter-spacing:-.045em;line-height:1;margin:0 0 18px}
+.ferdig p{margin:0;font-size:16px;font-weight:600}.fev b{display:block;font:900 clamp(48px,15vw,84px)/1 var(--disp);font-stretch:112%;letter-spacing:-.05em}.fev b small{font-size:.4em;letter-spacing:0}
+.ferdig ul{list-style:none;margin:18px 0;padding:0}.ferdig li{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--on) 34%,transparent)}.ferdig li span{flex:1}.ferdig li strong{font-weight:800}.ferdig li i{font-style:normal;font-weight:800;font-size:14px;background:var(--on);color:var(--k);border-radius:5px;padding:1px 6px}
+.ferdig .cta-go{width:100%;border:0}
+.ferdig .slam{animation:slam .5s cubic-bezier(.5,0,.9,.5) both}
+.ferdig .stang{animation:rist .35s .5s}
+@keyframes slam{from{transform:translateX(420px)}}
+@keyframes rist{25%{transform:translateX(-7px)}55%{transform:translateX(4px)}80%{transform:translateX(-2px)}}
+.ptoast{z-index:12}
 </style>
 </head>
 <body>
@@ -314,7 +367,7 @@ form.own .add{grid-column:1/-1;order:3}.savechk{grid-column:1/-1;display:flex;al
 <div class="flood"><div class="wrap">
   <header class="htop2">
     <div><h2 class="hh" id="hHi">Hei!</h2><p class="hdate" id="hDate"></p></div>
-    <span class="flame" id="hFlame" title="Aktive dager på rad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 1 1 2 2 3 2 0-2-1-4 0-6z"/></svg><b id="hFlameN">0</b> dager på rad</span>
+    <span class="flame" id="hFlame" title="Aktive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 1 1 2 2 3 2 0-2-1-4 0-6z"/></svg><b id="hFlameN"></b></span>
   </header>
 </div>
   <svg class="stang" id="hBar" role="img" aria-label="Økter denne uka"></svg>
@@ -322,13 +375,13 @@ form.own .add{grid-column:1/-1;order:3}.savechk{grid-column:1/-1;display:flex;al
   <p class="stcap" id="hBarT"></p>
   <a class="cta" href="#trening" id="hT"></a>
 </div></div>
-<div class="wrap"><ul class="cta-ex" id="hEx" aria-label="Øvelser i neste økt"></ul></div>
+<details class="mer lofter"><summary><div class="wrap"><span id="hExT">Se løftene</span></div></summary><div class="wrap"><ul class="cta-ex" id="hEx" aria-label="Øvelser i neste økt"></ul></div></details>
 <a class="pband" href="#protein"><div class="fyll" id="sP" style="width:0"></div><div class="wrap"><div><span>Protein i dag</span><b id="rP">0<small> g</small></b></div><span class="pigj" id="rPl"></span></div></a>
 <div class="wrap">
   <div class="hc kre" id="hK">
-    <div class="hc-h"><h3>Kreatin</h3><span class="ks" id="kStreak"></span></div>
-    <div class="krow"><button class="kbtn" id="kBtn" aria-pressed="false">Ta kreatin i dag</button><div class="kdots" id="kDots" aria-label="Kreatin siste 7 dager"></div></div>
-    <p id="kTxt">3–5 g hver dag, også på hviledager. Tidspunktet spiller liten rolle.</p>
+    <div class="krow"><div><h3>Kreatin</h3><span class="ks" id="kStreak"></span></div><button class="kbtn" id="kBtn" aria-pressed="false">Ta i dag</button></div>
+    <div class="kdots" id="kDots" aria-label="Kreatin siste 7 dager"></div>
+    <p id="kTxt"></p>
     <div class="krem" id="kRemRow" hidden><button class="krem-b" id="kRem" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span id="kRemT">Minn meg på det kl. 21</span></button><span class="hint" id="kRemM"></span></div>
   </div>
   <div class="minis">
@@ -341,43 +394,42 @@ form.own .add{grid-column:1/-1;order:3}.savechk{grid-column:1/-1;display:flex;al
     <p id="hWkP"></p>
   </section>
   <a class="nextb" href="#merker" id="hB"></a>
-  <section class="badges" id="merker">
-    <h2>Merker <span id="bCount"></span></h2>
+  <details class="mer badges" id="merker">
+    <summary><h2>Merker <span id="bCount"></span></h2></summary>
     <p class="s" id="bNext"></p>
     <div class="bgrid" id="bGrid"></div>
-  </section>
-  <section class="wsum">
-    <h2>Ukesammendrag</h2>
+  </details>
+  <details class="mer wsum">
+    <summary><h2>Ukesammendrag</h2></summary>
     <p class="s" id="hWk"></p>
     <table class="wt"><thead><tr><th></th><th>Denne uka</th><th>Forrige uke</th></tr></thead><tbody id="hTab"></tbody></table>
-  </section>
-  <section class="datas" id="dataSec">
-    <h2>Data</h2>
+  </details>
+  <details class="mer datas" id="dataSec">
+    <summary><h2>Data</h2></summary>
     <p class="s" id="dataTxt">Kopier alle dataene dine, for eksempel for å flytte dem til fullskjerm-appen.</p>
     <div class="drow"><button class="vbtn ghost" id="expBtn">Kopier alle data</button><!--PWA-DATA--></div>
     <textarea id="expBox" hidden readonly aria-label="Dataene dine som tekst"></textarea>
-  </section>
+  </details>
 </div>
 </div>
 
 <!-- ============ TRENING ============ -->
 <div class="view" id="T" hidden>
 <div class="flood"><div class="wrap">
-  <header class="top">
-    <h2 class="vt">Trening</h2>
-    <span style="display:flex;gap:8px"><button class="info" id="peBtn" aria-label="Rediger treningsprogrammet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button><button class="info" id="infoBtn" aria-expanded="false" aria-controls="rule" aria-label="Slik fungerer det"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></svg></button></span>
-  </header>
+  <h2 class="sr">Trening</h2>
+  <header class="top"><div class="tabs" id="tabs"></div><button class="info" id="infoBtn" aria-expanded="false" aria-controls="rule" aria-label="Dato, pause og program"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></header>
   <div class="status" id="status"></div>
-  <div class="tabs" id="tabs"></div>
+  <div class="rule" id="rule" hidden>
   <div class="meta">
     <label for="date">Dato <input type="date" id="date"></label>
     <label for="restSel">Pause <select id="restSel"><option value="0">Av</option><option value="60">1:00</option><option value="90">1:30</option><option value="120">2:00</option><option value="180">3:00</option></select></label>
     <span id="next" hidden></span>
   </div>
-  <p class="hint rule" id="rule" hidden>Én øvelse om gangen. Juster kg og reps med − og +, og trykk ✓ når settet er ferdig. Kg står fra sist, og når et sett når «opp ved»-tallet, går vekta 2,5 kg opp neste økt.</p>
+  <button class="ppill" id="peBtn">Rediger program</button>
+  <p>Én øvelse om gangen. Juster kg og reps med − og +, og trykk ✓ når settet er ferdig. Kg står fra sist, og et sett der du klarer nok reps, går 2,5 kg opp neste økt.</p></div>
   <div class="exnav"><div class="segs" id="segs"></div><span class="exc" id="exc"></span></div>
 </div></div>
-<main><div class="list" id="list"></div><div class="wrap ex-pn-w"><div class="ex-pn"><button id="exPrev">‹ Forrige</button><button id="exNext">Neste ›</button></div></div></main>
+<main><div class="list" id="list"></div><div class="wrap ex-pn-w"><div class="ex-pn"><button id="exPrev" aria-label="Forrige øvelse">‹</button><button id="exNext">Neste ›</button></div></div></main>
 <section class="wrap prog">
   <h2>Fremgang</h2>
   <div class="prog-h"><select id="progSel" aria-label="Velg øvelse"></select><div class="metric" id="progM" role="group" aria-label="Vis"><button data-m="kg">Tyngste kg</button><button data-m="rm">Est. 1RM</button><button data-m="vol">Volum per uke</button></div></div>
@@ -440,9 +492,10 @@ form.own .add{grid-column:1/-1;order:3}.savechk{grid-column:1/-1;display:flex;al
 </div></div>
 <div class="wrap">
   <section class="psec">
-    <div class="psec-h"><h2>Legg til</h2><button class="ppill" id="chEdit" aria-pressed="false">Rediger knapper</button></div>
+    <div class="psec-h"><h2>Legg til</h2><button class="ppill" id="chEdit" aria-pressed="false">Rediger</button></div>
     <p class="hint" id="chHint" hidden>Trykk ✕ for å fjerne en knapp. Nye knapper lager du med feltene under.</p>
     <div class="chips" id="chips"></div>
+    <button class="more" id="chMore" hidden></button>
     <p class="hint" id="chHid" hidden><button class="lnk" id="chShow"></button></p>
     <form class="own" id="own">
       <input id="ownN" placeholder="Annet, f.eks. linsesuppe" aria-label="Hva spiste du">
@@ -499,14 +552,14 @@ form.own .add{grid-column:1/-1;order:3}.savechk{grid-column:1/-1;display:flex;al
     </form>
   </section>
 
-  <section class="vsec">
-    <h2>Mål</h2>
+  <details class="mer vsec">
+    <summary><h2>Mål</h2></summary>
     <form class="vform" id="gform">
       <label>Målvekt, kg<input id="gKg" inputmode="decimal" placeholder="f.eks. 115"></label>
       <button class="vbtn">Lagre mål</button>
       <button type="button" class="vbtn ghost" id="gClr" hidden>Fjern</button>
     </form>
-  </section>
+  </details>
 
   <section class="vsec" id="phSec" hidden>
     <div class="psec-h"><h2>Fremgangsbilder</h2><span style="display:flex;gap:6px"><button class="ppill" id="phSave" hidden>Lagre kopi</button><button class="ppill" id="phEdit" aria-pressed="false" hidden>Rediger</button><label class="vbtn" style="display:inline-flex;align-items:center;cursor:pointer">+ Bilde<input type="file" id="phFile" accept="image/*" multiple hidden></label></span></div>
@@ -517,8 +570,8 @@ form.own .add{grid-column:1/-1;order:3}.savechk{grid-column:1/-1;display:flex;al
     <div class="phgrid" id="phGrid"></div>
   </section>
 
-  <section class="vsec">
-    <h2>Hent fra Withings</h2>
+  <details class="mer vsec">
+    <summary><h2>Hent fra Withings</h2></summary>
     <div class="drop" id="drop">
       <ol>
         <li>Åpne <a href="https://account.withings.com/export/user_select" target="_blank" rel="noopener">account.withings.com/export</a> og be om eksport av dataene dine.</li>
@@ -527,18 +580,19 @@ form.own .add{grid-column:1/-1;order:3}.savechk{grid-column:1/-1;display:flex;al
       </ol>
       <div class="row"><label class="vbtn ghost" style="display:inline-flex;align-items:center;cursor:pointer">Velg fil<input type="file" id="vFile" accept=".zip,.csv,text/csv,application/zip" hidden></label><span class="imp" id="imp"></span></div>
     </div>
-  </section>
+  </details>
 
-  <section class="vsec">
-    <h2>Veiinger</h2>
+  <details class="mer vsec">
+    <summary><h2>Veiinger</h2></summary>
     <ul class="vlist" id="vlist"></ul>
     <button class="more" id="vmore" hidden>Vis flere</button>
-  </section>
+  </details>
   <p class="vnote" id="vnote"></p>
 </div>
 </div>
 
 <canvas id="party" aria-hidden="true"></canvas>
+<div class="ferdig" id="ferdig" hidden role="dialog" aria-modal="true" aria-labelledby="feT"><svg class="stang" id="feBar" viewBox="0 0 390 184" aria-hidden="true"></svg><div class="wrap"><h2 id="feT"></h2><p class="fev" id="feV"></p><ul id="feP"></ul><p id="feN"></p><button class="cta-go" id="feX">Ferdig</button></div></div>
 <div class="ptoast" id="ptoast" role="status" aria-live="polite"></div>
 <script>
 // Shared storage hub: one connection, one collection, documents routed by id.
@@ -581,7 +635,7 @@ const parseD=s=>{const [y,m,d]=String(s).split("-").map(Number);return new Date(
 const fmtD=s=>parseD(s).toLocaleDateString("nb-NO",{weekday:"short",day:"numeric",month:"short"});
 const kgTxt=k=>String(k).replace(".",",");
 
-let workouts=[],okt="A",draft={},cur=0,touched=false,mode="local",shown=10,lastDel=null,toastT=0;
+let workouts=[],okt="A",draft={},cur=0,touched=false,mode="local",shown=3,lastDel=null,toastT=0;
 
 function lsGet(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch(e){return f}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -623,7 +677,7 @@ function exNav(){
   $("segs").innerHTML=P.map((x,i)=>`<button class="${i===cur?"on":exDone(x)?"dn":""}" data-x="${i}" aria-label="${esc(x.n)}${exDone(x)?", ferdig":""}"${i===cur?' aria-current="step"':""}></button>`).join("");
   $("exc").textContent=`Øvelse ${cur+1} av ${P.length}`;
   $("exPrev").disabled=cur===0;
-  const last=cur===P.length-1;$("exNext").textContent=last?"Til lagring ›":"Neste ›";$("exNext").disabled=last&&$("save").disabled;
+  const last=cur===P.length-1;$("exNext").textContent=last?"Siste øvelse":"Neste: "+P[cur+1].n;$("exNext").hidden=last;
   $("exNext").classList.toggle("go",exDone(P[cur]));
 }
 function saveDraft(){lsSet(DRAFT,{okt,date:$("date").value,d:draft})}
@@ -635,16 +689,18 @@ function render(){
   renderTabs();
   $("list").innerHTML=PLAN[okt].map((x,i)=>{
     const d=draft[x.n],l=lastFor(x.n),bk=bestKg(x.n),sek=x.u==="sek";
-    const lastTxt=l?`Sist ${esc(fmtD(l.w.date))}: ${setsTxt(l.e,x.nokg)}`:"Ikke logget før";
+    const lastTxt=l?`Sist ${esc(fmtD(l.w.date))}: ${setsTxt(l.e,x.nokg)}`:"Første gang. Finn en vekt du klarer med god form.";
+    // Det konkrete å gå etter i dag: ny rekord hvis vekta er høyere enn noen gang, ellers repsene som løfter den neste gang.
+    const pk=x.nokg?null:Math.max(...d.kg.map(k=>num(k)??0)),goalTxt=!l||x.nokg?"":bk!=null&&pk>bk?`${esc(kgTxt(pk))} kg i dag er ny rekord`:`Klar ${upAt(x)} reps, så går vekta opp`;
     return `<article class="ex" id="ex-${i}"${i===cur?"":" hidden"}>
-      <div class="ex-h"><h2>${esc(x.n)}</h2><div class="tgt">${x.s} × ${x.lo===x.hi?x.lo:x.lo+"–"+x.hi} ${x.u||"reps"}${x.nokg?"":`, opp ved ${upAt(x)}`}</div>
-      <p class="last">${lastTxt}${bk!=null?`. Beste er ${esc(kgTxt(bk))} kg`:""}${d.up.some(Boolean)?`<span class="up">Vekta går opp i dag</span>`:""}</p></div>
+      <div class="ex-h"><h2>${esc(x.n)}</h2><div class="tgt">${x.s} × ${x.lo===x.hi?x.lo:x.lo+"–"+x.hi} ${x.u||"reps"}</div>
+      <p class="last">${lastTxt}${goalTxt?`<strong>${goalTxt}</strong>`:""}</p></div>
       <div class="wrap"><div class="sets">${d.reps.map((r,j)=>`<div class="st${isDone(x,d,j)?" ok":""}" id="st-${i}-${j}">
         <div class="sl">${d.up[j]?`<span class="plus">+${esc(kgTxt(STEP))} kg</span>`:""}<span class="rek" id="rk-${i}-${j}"${isRek(x,d,j,bk)?"":" hidden"}>Rekord</span></div>
         <div class="srow${x.nokg?" nk":""}"><span class="sn" aria-hidden="true">${j+1}</span>
         ${x.nokg?"":`<div class="cell"><div class="stp"><button type="button" data-s="-1" data-t="kg-${i}-${j}" aria-label="Mindre kg">−</button><input id="kg-${i}-${j}" data-i="${i}" data-j="${j}" data-f="kg" inputmode="decimal" value="${esc(d.kg[j])}" placeholder="0" aria-label="Kg sett ${j+1}"><button type="button" data-s="1" data-t="kg-${i}-${j}" aria-label="Mer kg">+</button></div><span>kg</span></div>`}
         <div class="cell"><div class="stp"><button type="button" data-s="-1" data-t="r-${i}-${j}" aria-label="Færre">−</button><input id="r-${i}-${j}" data-i="${i}" data-j="${j}" data-f="r" inputmode="numeric" value="${esc(r)}" placeholder="${esc(d.ph[j])}" aria-label="${sek?"Sekunder":"Reps"} sett ${j+1}"><button type="button" data-s="1" data-t="r-${i}-${j}" aria-label="Flere">+</button></div><span>${sek?"sek":"reps"}</span></div>
-        <button type="button" class="fin" data-fin="${i}-${j}" aria-label="Sett ${j+1} ferdig">${CHK}</button>
+        <button type="button" class="fin" data-fin="${i}-${j}" aria-label="Sett ${j+1} ferdig">${CHK}<span>Sett ${j+1} ferdig</span></button>
         </div></div>`).join("")}</div>
       ${x.t?`<p class="tip">${esc(x.t)}</p>`:""}</div>
     </article>`}).join("");
@@ -655,7 +711,7 @@ function renderTabs(){const n=ORDER.length,sh=n>3;$("tabs").style.setProperty("-
 function updCount(){
   let n=0;for(const x of PLAN[okt]){const d=draft[x.n];if(d)d.reps.forEach((_,j)=>{if(isDone(x,d,j))n++})}
   $("count").textContent=n===1?"1 sett fullført":n+" sett fullført";
-  $("save").disabled=n===0;
+  $("save").disabled=n===0;document.body.classList.toggle("har-sett",n>0);
 }
 function nextOkt(){const s=sorted();if(!s.length)return ORDER[0];const i=ORDER.indexOf(s[0].okt);return ORDER[(i+1)%ORDER.length]}
 
@@ -756,10 +812,10 @@ $("save").addEventListener("click",async()=>{
     const prs=ex.filter(e=>e.kg!=null).filter(e=>{const prev=workouts.filter(o=>o.id!==w.id).flatMap(o=>(o.ex||[]).filter(q=>q.n===e.n).flatMap(q=>setKgs(q))).filter(v=>v!=null);return prev.length&&e.kg>Math.max(...prev)});
     const vol=Math.round(ex.reduce((a,e)=>a+(e.kgs||[]).reduce((b,k,i)=>b+(k||0)*(e.r[i]||0),0),0));
     const nSess=workouts.filter(o=>o.id!==w.id).length+1;
-    HUB.cheer(prs.length?(prs.length===1?"Ny rekord!":prs.length+" nye rekorder!"):`Økt ${okt} er i boka!`,
-      prs.length?prs.map(e=>`${e.n} ${kgTxt(e.kg)} kg`).join(" · "):`Du løftet ${vol.toLocaleString("nb-NO")} kg totalt. Økt nummer ${nSess}.`,true);
-    if(mode==="db"){workouts=workouts.filter(x=>x.id!==w.id).concat([w])}okt=nextOkt();
-    setupDraft();cur=0;render();window.scrollTo({top:0,behavior:"smooth"})}
+    if(mode==="db"){workouts=workouts.filter(x=>x.id!==w.id).concat([w])}const olds=workouts.filter(o=>o.id!==w.id);okt=nextOkt();
+    HUB.finish({okt:w.okt,next:okt,vol,nSess,sets:ex.reduce((a,e)=>a+e.r.length,0),week:sorted().filter(o=>monOf(o.date)===monOf(w.date)).reverse(),
+      prs:prs.map(e=>({n:e.n,kg:e.kg,up:e.kg-Math.max(...olds.flatMap(o=>(o.ex||[]).filter(q=>q.n===e.n).flatMap(q=>setKgs(q))).filter(v=>v!=null))}))});
+    setupDraft();cur=0;render();window.scrollTo(0,0)}
   catch(err){toast("Kunne ikke lagre. Prøv igjen.");updCount()}
 });
 $("hist").addEventListener("input",e=>{const t=e.target,f=t.dataset.wf;if(!wed||!f)return;
@@ -875,7 +931,7 @@ function startRest(){
 $("restAdd").addEventListener("click",()=>{restEnd=Math.max(restEnd,Date.now())+30000;restLen=Math.max(restLen,(restEnd-Date.now())/1000);$("rest").classList.remove("end");tickRest()});
 $("restStop").addEventListener("click",stopRest);
 
-HUB.T={get perWeek(){return PW},preview:o=>(PLAN[o]||[]).map(x=>{const l=lastFor(x.n),ks=l?setKgs(l.e).filter(v=>v!=null):[];const up=!x.nokg&&!!l&&(l.e.r||[]).some(r=>Number(r)>=upAt(x));return {n:x.n,s:x.s,lo:x.lo,hi:x.hi,u:x.u,nokg:x.nokg,up,kg:ks.length?Math.max(...setKgs(l.e).map((k,i)=>k==null?0:k+(up&&Number(l.e.r[i])>=upAt(x)?STEP:0))):null}}),get workouts(){return workouts},nextOkt,get PLAN(){return PLAN},get ORDER(){return ORDER},ON,today,ups:o=>PLAN[o].filter(x=>{if(x.nokg)return false;const l=lastFor(x.n);return !!l&&(l.e.r||[]).some(r=>Number(r)>=upAt(x))}).length};
+HUB.T={thud(){try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(e){}try{if(!ac)return;const g=ac.createGain(),o=ac.createOscillator(),t=ac.currentTime;o.type="triangle";o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(48,t+.22);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.0001,t+.4);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.42)}catch(e){}},get perWeek(){return PW},preview:o=>(PLAN[o]||[]).map(x=>{const l=lastFor(x.n),ks=l?setKgs(l.e).filter(v=>v!=null):[];const up=!x.nokg&&!!l&&(l.e.r||[]).some(r=>Number(r)>=upAt(x));return {n:x.n,s:x.s,lo:x.lo,hi:x.hi,u:x.u,nokg:x.nokg,up,best:bestKg(x.n),kg:ks.length?Math.max(...setKgs(l.e).map((k,i)=>k==null?0:k+(up&&Number(l.e.r[i])>=upAt(x)?STEP:0))):null}}),get workouts(){return workouts},nextOkt,get PLAN(){return PLAN},get ORDER(){return ORDER},ON,today,ups:o=>PLAN[o].filter(x=>{if(x.nokg)return false;const l=lastFor(x.n);return !!l&&(l.e.r||[]).some(r=>Number(r)>=upAt(x))}).length};
 
 $("date").value=today();
 workouts=[];okt="A";setupDraft();render();
@@ -945,7 +1001,7 @@ function lastWeek(){const out=[];for(let i=6;i>=0;i--){const d=new Date();d.setD
 const weekHits=()=>lastWeek().filter(d=>sum(key(d))>=goal).length;
 
 // Quick buttons: the user's own foods first, then the defaults they have not hidden, most used first.
-let mine=[],hid=[],chEdit=false,CH=[];
+let mine=[],hid=[],chEdit=false,chAll=false,CH=[];
 const FLS='protein.foods';
 function chList(){const use={};const c=new Date();c.setDate(c.getDate()-60);const ck=key(c);
   for(const [k,items] of Object.entries(days))if(k>=ck)for(const e of items)use[e.n]=(use[e.n]||0)+1;
@@ -953,9 +1009,10 @@ function chList(){const use={};const c=new Date();c.setDate(c.getDate()-60);cons
   return all.map((f,i)=>[f,i]).sort((a,b)=>(use[b[0][0]]||0)-(use[a[0][0]]||0)||a[1]-b[1]).map(x=>x[0])}
 function renderChips(hint){CH=chList();
   $('chips').classList.toggle('edit',chEdit);
-  $('chips').innerHTML=CH.map((f,i)=>`<button class="chip${f[2]?' mine':''}${i===hint?' sug':''}" data-i="${i}"${chEdit?` aria-label="Fjern ${esc(f[0])}"`:''}><span>${esc(f[0])}</span><b>${f[1]} g</b></button>`).join('')||'<p class="hint">Ingen hurtigknapper. Lag en med feltene under.</p>';
+  $('chMore').hidden=chEdit||chAll||CH.length<=6;$('chMore').textContent=`Vis alle ${CH.length}`;
+  $('chips').innerHTML=CH.map((f,i)=>!chEdit&&!chAll&&i>5&&i!==hint?'':`<button class="chip${f[2]?' mine':''}${i===hint?' sug':''}" data-i="${i}"${chEdit?` aria-label="Fjern ${esc(f[0])}"`:''}><span>${esc(f[0])}</span><b>${f[1]} g</b></button>`).join('')||'<p class="hint">Ingen hurtigknapper. Lag en med feltene under.</p>';
   $('chHint').hidden=!chEdit;$('chHid').hidden=!hid.length;$('chShow').textContent=hid.length===1?"Vis 1 skjult standardknapp igjen":`Vis ${hid.length} skjulte standardknapper igjen`;
-  $('chEdit').setAttribute('aria-pressed',chEdit);$('chEdit').textContent=chEdit?'Ferdig':'Rediger knapper'}
+  $('chEdit').setAttribute('aria-pressed',chEdit);$('chEdit').textContent=chEdit?'Ferdig':'Rediger'}
 const saveFoods=()=>persist(()=>HUB.col&&store!==local?HUB.col.doc('foods').set({items:mine,hide:hid}):Promise.resolve(localStorage.setItem(FLS,JSON.stringify({items:mine,hide:hid}))));
 function loadFoods(d){mine=[];hid=[];if(d&&Array.isArray(d.items))for(const m of d.items){const n=String(m&&m.n||'').trim().slice(0,40),g=Math.round(Number(m&&m.g));if(n&&g>0&&g<=300&&!mine.some(x=>x.n===n))mine.push({n,g})}
   if(d&&Array.isArray(d.hide))hid=d.hide.filter(h=>typeof h==='string'&&FOODS.some(f=>f[0]===h))}
@@ -1042,6 +1099,7 @@ $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)
   if(chEdit){if(f[2])mine=mine.filter(m=>m.n!==f[0]);else hid.push(f[0]);saveFoods();render();return}
   add(f[0],f[1])});
 $('chEdit').addEventListener('click',()=>{chEdit=!chEdit;render()});
+$('chMore').addEventListener('click',()=>{chAll=true;render()});
 $('chShow').addEventListener('click',()=>{hid=[];saveFoods();render()});
 $('own').addEventListener('submit',e=>{e.preventDefault();const n=$('ownN').value.trim()||'Annet',g=Math.round(Number($('ownG').value));if(g>0&&g<=300){if($('ownSave').checked&&n!=='Annet'){mine=mine.filter(m=>m.n!==n);mine.unshift({n:n.slice(0,40),g});saveFoods();$('ownSave').checked=false}add(n,g);$('ownN').value='';$('ownG').value=''}else $('ownG').focus()});
 $('log').addEventListener('click',e=>{const b=e.target.closest('.x');if(b)del(b.dataset.id)});
@@ -1260,12 +1318,12 @@ function kSave(tk){if(kMode==="db"){const doc=HUB.col.doc("kreatin");return doc.
 function kStreak(){let n=0;const d=new Date();if(!K[key(d)])d.setDate(d.getDate()-1);while(K[key(d)]){n++;d.setDate(d.getDate()-1)}return n}
 function kRender(){
   const tk=key(new Date()),on=!!K[tk];
-  $("kBtn").setAttribute("aria-pressed",on);$("kBtn").textContent=on?"Tatt i dag":"Ta kreatin i dag";
+  $("kBtn").setAttribute("aria-pressed",on);$("kBtn").textContent=on?"Tatt i dag":"Ta i dag";
   const s=kStreak();$("kStreak").textContent=s?s+(s===1?" dag":" dager")+" på rad":"";
   let h="";for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=key(d);h+=`<span class="${i?"":"now"}"><i class="${K[k]?"on":""}"></i>${esc(d.toLocaleDateString("nb-NO",{weekday:"short"}).replace(".","").slice(0,2))}</span>`}
   $("kDots").innerHTML=h;
   const wk=Object.keys(K).filter(k=>{const d=parseD(k),a=new Date();a.setHours(0,0,0,0);a.setDate(a.getDate()-6);return d>=a}).length;
-  $("kTxt").textContent=on?`Bra! ${wk} av 7 dager siste uke. 3–5 g hver dag, også på hviledager.`:"3–5 g hver dag, også på hviledager. Tidspunktet spiller liten rolle.";
+  $("kTxt").textContent="";
 }
 $("kBtn").addEventListener("click",()=>{if(kMode==="pending")return;const tk=key(new Date());if(K[tk])delete K[tk];else{K[tk]=Date.now();const b=$("kBtn");b.classList.remove("just");void b.offsetWidth;b.classList.add("just");const st=kStreak();if(st===7||st===30||st%50===0)HUB.cheer(st+" dager på rad med kreatin!","Jevnhet er det som virker.",true)}HUB.home();kSave(tk).catch(()=>{$("kTxt").textContent="Kunne ikke lagre. Prøv igjen."})});
 HUB.on((docs,isFirst)=>{
@@ -1280,19 +1338,36 @@ function prCount(ws){const best={};let n=0;for(const w of ws.slice().sort((a,b)=
 const DARK=["var(--C)","var(--prot)"];
 const medal=(c,g)=>{const t=c==="var(--ink)"?"var(--bg)":DARK.includes(c)?"#111216":"#fff";return `<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="${c}"/><circle cx="40" cy="40" r="32" fill="none" stroke="${t}" stroke-opacity=".35" stroke-width="2"/><circle cx="40" cy="40" r="20" fill="none" stroke="${t}" stroke-opacity=".35" stroke-width="2"/><text x="40" y="${g.length>2?46:48}" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-size="${g.length>2?17:22}" fill="${t}">${esc(g)}</text></svg>`};
 // Stanga: én skive per økt denne uka, tomme plasser for øktene som står igjen.
-let barN=null;
+const barSvg=(week,PW,nx,cls)=>{
+  const O=HUB.T.ORDER,ON=HUB.T.ON,n=Math.max(PW,week.length),w=Math.min(66,Math.floor(216/n)-4),x0=112,H=184,i=Math.max(0,O.indexOf(nx));
+  let h=`<g fill="var(--on)"><rect x="-600" y="${H/2-6}" width="700" height="12"/><rect x="96" y="${H/2-22}" width="12" height="44" rx="3"/><rect x="100" y="${H/2-11}" width="262" height="22" rx="3"/></g>`;
+  for(let j=0;j<n;j++){const x=x0+j*(w+4),done=j<week.length,o=done?week[j].okt:O[(i+j-week.length)%O.length],t=ON[o]||"#fff",far=j>week.length?' opacity=".7"':"",tx=`<text x="${x+w/2}" y="${H/2+11}" text-anchor="middle" style="font-size:${Math.min(34,w*.52)}px" `;
+    h+=done
+      ?`<g class="${cls(j)}" style="--j:${j}"><rect x="${x}" y="2" width="${w}" height="${H-4}" rx="9" fill="var(--${esc(o)})" stroke="#000" stroke-opacity=".28" stroke-width="3"/><path d="M${x+9} 14V${H-14}M${x+w-9} 14V${H-14}" stroke="${t}" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>${tx}fill="${t}">${esc(o)}</text></g>`
+      :`<rect x="${x+1.5}" y="3.5" width="${w-3}" height="${H-7}" rx="8" fill="var(--k)" stroke="var(--on)" stroke-width="3" stroke-dasharray="7 6"${j>week.length?' stroke-opacity=".7"':""}/>${tx}fill="var(--on)"${far}>${esc(o)}</text>`}
+  return h};
+let barN=0;
 function bar(week,PW,nx){
-  const O=HUB.T.ORDER,ON=HUB.T.ON,el=$("hBar"),n=Math.max(PW,week.length),W=390,w=Math.min(66,Math.floor(216/n)-4),x0=112,H=184;
-  el.setAttribute("viewBox",`0 0 ${W} ${H}`);
-  let i=O.indexOf(nx),h=`<g fill="var(--on)"><rect x="-600" y="${H/2-6}" width="700" height="12"/><rect x="96" y="${H/2-22}" width="12" height="44" rx="3"/><rect x="100" y="${H/2-11}" width="262" height="22" rx="3"/></g>`;
-  for(let j=0;j<n;j++){const x=x0+j*(w+4),o=j<week.length?week[j].okt:O[(i+j-week.length)%O.length],c=`var(--${esc(o)})`,t=ON[o]||"#fff",tx=`<text x="${x+w/2}" y="${H/2+11}" text-anchor="middle" style="font-size:${Math.min(34,w*.52)}px" `;
-    h+=j<week.length
-      ?`<g${barN!=null&&j>=barN?' class="ny"':""}><rect x="${x}" y="2" width="${w}" height="${H-4}" rx="9" fill="${c}" stroke="var(--k)" stroke-width="0"/><rect x="${x}" y="2" width="${w}" height="${H-4}" rx="9" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="3"/><path d="M${x+9} 14V${H-14}M${x+w-9} 14V${H-14}" stroke="${t}" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>${tx}fill="${t}">${esc(o)}</text></g>`
-      :`<rect x="${x+1.5}" y="3.5" width="${w-3}" height="${H-7}" rx="8" fill="var(--k)" stroke="var(--on)" stroke-width="3" stroke-dasharray="7 6"${j>week.length?' stroke-opacity=".7"':""}/>${tx}fill="var(--on)"${j>week.length?' opacity=".7"':""}>${esc(o)}</text>`}
-  if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}
-  barN=week.length;
+  const el=$("hBar"),key=week.map(w=>w.okt).join("")+PW+nx;el.setAttribute("viewBox","0 0 390 184");
+  if(el.dataset.h!==key){el.dataset.h=key;const from=barN;el.innerHTML=barSvg(week,PW,nx,j=>j>=from?"ny":"");barN=week.length}
   el.setAttribute("aria-label",`${week.length} av ${PW} økter gjort denne uka`);
-  const left=PW-week.length;$("hBarT").textContent=week.length?left>0?`${week.length} av ${PW} skiver på stanga denne uka`:`Stanga er full, ${week.length} av ${PW} økter denne uka`:`Tom stang. ${PW===1?"Én økt":PW+" økter"} å fylle den med denne uka`}
+  const left=PW-week.length;$("hBarT").textContent=left<=0?`Stanga er full, ${week.length} av ${PW} økter denne uka`:left===1?"Én økt til, så er stanga full":week.length?`${left} økter til, så er stanga full`:`Ny uke og tom stang. ${PW} økter fyller den`}
+// Uker på rad der ukemålet er nådd. Uka vi er i teller først når den er full.
+function weekRun(ws,PW,m0){const by={};for(const w of ws){const d=parseD(w.date);d.setDate(d.getDate()-((d.getDay()+6)%7));const k=key(d);by[k]=(by[k]||0)+1}
+  let n=0;const d=new Date(m0);if((by[key(d)]||0)<PW)d.setDate(d.getDate()-7);while((by[key(d)]||0)>=PW){n++;d.setDate(d.getDate()-7)}return n}
+// Avslutningen når en økt er lagret: skiva slår inn på stanga, så det du faktisk løftet.
+const TING=[[70,"en vaskemaskin"],[250,"en motorsykkel"],[500,"et flygel"],[1500,"en personbil"],[5000,"en elefant"],[12000,"en buss"]];
+HUB.finish=f=>{
+  const el=$("ferdig"),ON=HUB.T.ON,PW=HUB.T.perWeek||3,full=f.week.length>=PW,t=TING.filter(x=>f.vol>x[0]).pop();
+  el.style.setProperty("--k",`var(--${f.okt})`);el.style.setProperty("--on",ON[f.okt]||"#fff");
+  $("feBar").innerHTML=barSvg(f.week,PW,f.next,j=>j===f.week.length-1?"slam":"");
+  $("feT").textContent=full?"Stanga er full!":f.prs.length?(f.prs.length===1?"Ny rekord!":f.prs.length+" nye rekorder!"):`Økt ${f.okt} er på stanga`;
+  $("feV").innerHTML=f.vol?`<b>${f.vol.toLocaleString("nb-NO")}<small> kg</small></b><span>løftet i dag${t?`. Det er mer enn ${t[1]}`:""}.</span>`:`<b>${f.sets}<small> sett</small></b><span>gjort i dag.</span>`;
+  $("feP").innerHTML=f.prs.slice(0,5).map(p=>`<li><span>${esc(p.n)}</span><strong>${esc(nf(p.kg,p.kg%1?1:0))} kg</strong><i>+${esc(nf(p.up,p.up%1?1:0))}</i></li>`).join("");
+  $("feN").textContent=(full?`Ukas ${PW} økter er gjort. `:`${f.week.length} av ${PW} økter denne uka. `)+`Neste er økt ${f.next}.`;
+  el.hidden=false;document.body.style.overflow="hidden";$("feX").focus({preventScroll:true});setTimeout(()=>HUB.T.thud(),380)};
+$("feX").addEventListener("click",()=>{$("ferdig").hidden=true;document.body.style.overflow="";location.hash="#idag"});
+$("hB").addEventListener("click",e=>{e.preventDefault();const m=$("merker");m.open=true;m.scrollIntoView({behavior:"smooth"})});
 let seenB=null;const BLS="merker.v1",t0=Date.now();
 function lastPR(ws){const best={};let r=null;for(const w of ws.slice().sort((a,b)=>(a.date+a.at).localeCompare(b.date+b.at)))for(const e of (w.ex||[])){const ks=kgsOf(e).filter(v=>v!=null);if(!ks.length)continue;const m=Math.max(...ks);if(best[e.n]!=null&&m>best[e.n])r={n:e.n,kg:m,d:w.date,up:m-best[e.n]};if(best[e.n]==null||m>best[e.n])best[e.n]=m}return r}
 function flame(ws){const P=HUB.P,g=P.goal,tw=new Set(ws.map(w=>w.date));const act=k=>tw.has(k)||!!K[k]||(P.ready&&P.sum(k)>=g);
@@ -1307,8 +1382,9 @@ function hero(ws,wkDone,nx,L){
   const left=g-tot;
   $("rP").innerHTML=tot+"<small> g</small>";$("sP").style.width=pc(g?tot/g:0);
   $("rPl").innerHTML=left>0?`${left} g igjen<br>av ${g} g`:`Målet er nådd<br>${g} g`;
-  const fl=flame(ws);$("hFlameN").textContent=fl;$("hFlame").classList.toggle("off",!fl);
-  $("hFlame").title=fl?fl+(fl===1?" aktiv dag":" aktive dager")+" på rad: økt, kreatin eller nådd proteinmål":"Ingen aktiv rekke ennå";
+  const m0=new Date(now);m0.setHours(0,0,0,0);m0.setDate(m0.getDate()-((m0.getDay()+6)%7));const wr=weekRun(ws,PW,m0),fl=wr>1?0:flame(ws);
+  $("hFlameN").textContent=wr>1?wr+" uker på rad":fl>1?fl+" dager på rad":"";$("hFlame").classList.toggle("off",wr<2&&fl<2);
+  $("hFlame").title=wr>1?"Uker på rad med full stang":"Dager på rad med økt, kreatin eller nådd proteinmål"
 }
 function badges(ws,L){
   const sess=ws.length,prs=prCount(ws),pb=HUB.P.best(),kb=kBest();
@@ -1342,11 +1418,12 @@ function render(){
   const done=doneToday.length>0,nEx=T.PLAN[nx].length,ups=T.ups?T.ups(nx):0;
   const hT=$("hT");$("H").style.setProperty("--k",`var(--${nx})`);$("H").style.setProperty("--on",(T.ON||{})[nx]||"#fff");HUB.tint&&HUB.tint();
   bar(ws.filter(w=>parseD(w.date)>=m0).sort((a,b)=>(a.date+a.at).localeCompare(b.date+b.at)),PW,nx);
-  const pv=T.preview?T.preview(nx):[];
+  const pv=T.preview?T.preview(nx):[],recs=pv.filter(x=>x.kg!=null&&x.best!=null&&x.kg>x.best),big=recs.slice().sort((a,b)=>b.kg-a.kg)[0];
   hT.innerHTML=done
     ?`<b class="lite">Økt ${esc(doneToday.map(w=>w.okt).join(" og "))} er gjort</b><span class="d">Hvil godt. Neste gang er det økt ${esc(nx)}.</span>`
-    :`<b>Økt ${esc(nx)}</b><span class="d">${nEx} øvelser${ups?`, og ${ups===1?"én vekt":ups+" vekter"} går opp`:""}${wkDone>=PW?". Kan vente til neste uke":""}</span><span class="cta-go">${PLAY}Start økt ${esc(nx)}</span>`;
-  $("hEx").innerHTML=pv.map(x=>`<li><span>${esc(x.n)}</span><em>${x.s} × ${x.lo===x.hi?x.lo:x.lo+"–"+x.hi}${x.u==="sek"?" s":""}</em><strong>${x.kg!=null&&!x.nokg?(x.up?"<i>opp</i>":"")+esc(nf(x.kg,x.kg%1?1:0))+" kg":""}</strong></li>`).join("");
+    :`${big?`<b>${esc(nf(big.kg,big.kg%1?1:0))}<small> kg</small></b><span class="hook">${esc(big.n)}. Det har du aldri løftet før.</span>`:`<b>Økt ${esc(nx)}</b><span class="hook">${pv.some(x=>x.kg!=null)?"Slå repsene fra sist, så går vekta opp.":"Første gang med disse øvelsene. I dag setter du merket du skal slå."}</span>`}<span class="cta-go">${PLAY}Start økt ${esc(nx)}</span>`;
+  $("hExT").textContent=`${nEx} øvelser`+(recs.length?`, ${recs.length} ${recs.length===1?"rekord":"rekorder"} å ta`:"");
+  $("hEx").innerHTML=pv.map(x=>`<li><span>${esc(x.n)}</span><em>${x.s} × ${x.lo===x.hi?x.lo:x.lo+"–"+x.hi}${x.u==="sek"?" s":""}</em><strong>${x.kg!=null&&!x.nokg?(x.best!=null&&x.kg>x.best?"<i>rekord</i>":"")+esc(nf(x.kg,x.kg%1?1:0))+" kg":""}</strong></li>`).join("");
   hT.setAttribute("aria-label",done?"Dagens økt er gjort. Gå til trening":"Start økt "+nx);
   const tot=P.sum(tk),g=P.goal;
   // Vekt
