@@ -21,7 +21,7 @@ rep('<meta name="viewport" content="width=device-width, initial-scale=1">',
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">')
 rep('<title>Trening og kosthold</title>', '''<title>Trening og kosthold</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#111317">
+<meta name="theme-color" content="#1646E6">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -31,7 +31,7 @@ rep('<title>Trening og kosthold</title>', '''<title>Trening og kosthold</title>
 s = re.sub(r'<meta name="claude:search"[^>]*>\n', '', s)
 
 # safe areas: notch at top, home bar at bottom
-rep('.view[hidden]{display:none}', '.view[hidden]{display:none}\n.view{padding-top:env(safe-area-inset-top,0px)}')
+rep('--sat:0px', '--sat:env(safe-area-inset-top,0px)')
 
 # --- data section: import + sign out ---
 rep('<!--PWA-DATA-->', '<button class="vbtn ghost" id="impBtn">Importer</button><button class="vbtn ghost" id="outBtn">Logg ut</button>')
@@ -46,22 +46,22 @@ rep('Lim dem inn under «Importer» i fullskjerm-appen.', 'Lagre dem et trygt st
 # --- sign-in screen ---
 rep('<nav class="nav" aria-label="Faner">', '''<div class="login" id="login" hidden>
 <style>
-.login{position:fixed;inset:0;z-index:20;background:radial-gradient(120% 80% at 100% 0%,#2a2f3a 0%,#111317 65%);color:#f4f4f2;display:grid;place-items:center;padding:24px;padding-top:calc(24px + env(safe-area-inset-top,0px))}
+.login{position:fixed;inset:0;z-index:20;background:#1646E6;color:#fff;display:grid;place-items:center;padding:24px;padding-top:calc(24px + env(safe-area-inset-top,0px))}
 .login[hidden]{display:none}
 .lg{width:100%;max-width:380px}
-.lg svg{width:84px;height:84px;transform:rotate(-90deg)}
+.lg svg{display:block;width:150px;height:92px}
 .lg h1{font-size:40px;line-height:1.02;margin:12px 0 4px}
-.lg p{color:#c9ccd3;margin:0 0 18px}
-.lg label{display:block;font-size:14px;color:#c9ccd3;margin:10px 0 4px}
-.lg input{width:100%;height:50px;border-radius:12px;border:1px solid #3a3f4a;background:#1b1e24;color:#fff;padding:0 14px;font-size:16px}
+.lg p{color:#fff;margin:0 0 18px}
+.lg label{display:block;font-size:14px;color:#fff;margin:10px 0 4px}
+.lg input{width:100%;height:50px;border-radius:12px;border:0;background:#fff;color:#111216;padding:0 14px;font-size:16px}
 .lg .row{display:flex;gap:8px;margin-top:16px}
-.lg button{flex:1;height:52px;border-radius:14px;border:0;font:700 20px "Space Grotesk",sans-serif}
-.lg .pri{background:#e5482f;color:#fff}
-.lg .sec{background:transparent;color:#fff;border:1px solid #3a3f4a}
-.lg .err{min-height:22px;color:#ffb4a6;font-size:14px;margin-top:10px}
+.lg button{flex:1;height:52px;border-radius:14px;border:0;font:800 17px Archivo,sans-serif}
+.lg .pri{background:#FFC400;color:#111216}
+.lg .sec{background:transparent;color:#fff;border:2px solid #fff}
+.lg .err{min-height:22px;color:#fff;font-size:14px;margin-top:10px}
 </style>
 <form class="lg" id="lgForm">
-  <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#d9302a" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="70"/><circle cx="60" cy="60" r="38" fill="none" stroke="#e5482f" stroke-width="12" stroke-linecap="round" stroke-dasharray="238.8" stroke-dashoffset="90"/><circle cx="60" cy="60" r="24" fill="none" stroke="#ffc23d" stroke-width="12" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="20"/></svg>
+  <svg viewBox="0 0 150 92" aria-hidden="true"><path d="M0 40h26v12H0zM26 28h8v36h-8zM34 38h112v16H34z" fill="#fff"/><rect x="40" y="2" width="28" height="88" rx="5" fill="#D9142B"/><rect x="71" y="2" width="28" height="88" rx="5" fill="#111216"/><rect x="102" y="2" width="28" height="88" rx="5" fill="#FFC400"/></svg>
   <h1>Trening og kosthold</h1>
   <p>Logg inn for å hente treningen, proteinet og vekta di på alle enheter.</p>
   <label for="lgMail">E-post</label><input id="lgMail" type="email" autocomplete="email" required>
@@ -71,7 +71,7 @@ rep('<nav class="nav" aria-label="Faner">', '''<div class="login" id="login" hid
 </form>
 </div>
 <div id="syncBar" role="status" hidden></div>
-<style>#syncBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));z-index:15;max-width:calc(100% - 24px);background:#2a2f3a;color:#f4f4f2;border:1px solid #3a3f4a;border-radius:999px;padding:6px 14px;font:600 13px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none}#syncBar[hidden]{display:none}</style>
+<style>#syncBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));z-index:15;max-width:calc(100% - 24px);background:#2a2f3a;color:#f4f4f2;border:1px solid #3a3f4a;border-radius:999px;padding:6px 14px;font:600 13px Archivo,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none}#syncBar[hidden]{display:none}</style>
 <nav class="nav" aria-label="Faner">''')
 
 # --- storage: Supabase instead of window.claude ---
