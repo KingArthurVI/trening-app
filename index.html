@@ -345,8 +345,31 @@ section.vsec{padding-bottom:28px}
 .st:not(.ok):not(.st:not(.ok) ~ .st) .fin span{display:inline}
 .ex-pn button{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 14px}
 #exPrev{flex:0 0 52px;font-size:24px}#exPrev:disabled,#exNext[hidden]{display:none}
-body:not(.har-sett) .bar{display:none}
-body.t-on:not(.har-sett){padding-bottom:calc(var(--tab) + env(safe-area-inset-bottom,0px) + 16px)}
+body.t-on{padding-bottom:calc(var(--tab) + env(safe-area-inset-bottom,0px) + 90px)}
+body.t-on.klar{padding-bottom:calc(var(--tab) + env(safe-area-inset-bottom,0px) + 240px)}
+/* Lagre økt: kommer opp når siste sett i siste øvelse er gjort */
+.bar{background:var(--cur);color:var(--on);border:0;padding:18px 0}
+body:not(.klar) .bar{display:none}
+.bar .wrap{display:block}.bar .count{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 12px}
+.bar .count b{font:900 24px/1.15 var(--disp);font-stretch:114%;letter-spacing:-.03em}
+.bar .save{width:100%;height:64px;margin-top:12px;background:var(--on);color:var(--cur);font-size:20px}
+#miss{flex:1 0 100%;text-align:left;border:0;background:none;padding:0;min-height:44px;font-weight:700;text-decoration:underline}
+.klar .bar{animation:opp .45s cubic-bezier(.2,.9,.3,1)}
+@keyframes opp{from{transform:translateY(110%)}}
+.rest{bottom:calc(var(--tab) + env(safe-area-inset-bottom,0px))}
+.klar .rest{bottom:calc(var(--tab) + env(safe-area-inset-bottom,0px) + 186px)}
+.ex.inn>*{animation:inn .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes inn{from{transform:translateX(36px)}}
+/* Øvelsene som skiver på en stang. Skiva fylles nedenfra for hvert sett. */
+.segs{position:relative;flex:1;gap:5px;padding-left:14px;align-items:center}
+.segs::before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:color-mix(in srgb,var(--on) 45%,var(--cur))}
+.segs button{flex:0 1 24px;height:48px;display:grid;place-items:center;position:relative}
+.segs button::before,.segs .on::before{width:100%;height:26px;border-radius:5px;border:2px solid var(--on);background:linear-gradient(to top,var(--on) var(--f,0%),var(--cur) var(--f,0%))}
+.segs .on::before{height:42px}
+.rule .ppill{margin-right:8px}
+.mer.wrap{padding-left:16px;padding-right:16px}
+@media(max-width:359px){.rest b{font-size:30px}}
+.prog,.hist{padding-top:0}.ex-pn{margin-bottom:28px}
 /* Avslutningen */
 .ferdig{position:fixed;inset:0;z-index:11;background:var(--k);color:var(--on);overflow:hidden auto;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--sat) + 24px) 0 calc(24px + env(safe-area-inset-bottom,0px))}
 .ferdig[hidden]{display:none}.ferdig .wrap{width:100%}.ferdig .stang{flex:none;margin:0 0 24px}
@@ -462,21 +485,21 @@ body.t-on:not(.har-sett){padding-bottom:calc(var(--tab) + env(safe-area-inset-bo
     <label for="restSel">Pause <select id="restSel"><option value="0">Av</option><option value="60">1:00</option><option value="90">1:30</option><option value="120">2:00</option><option value="180">3:00</option></select></label>
     <span id="next" hidden></span>
   </div>
-  <button class="ppill" id="peBtn">Rediger program</button>
-  <p>Én øvelse om gangen. Juster kg og reps med − og +, og trykk ✓ når settet er ferdig. Kg står fra sist, og et sett der du klarer nok reps, går 2,5 kg opp neste økt.</p></div>
+  <button class="ppill" id="peBtn">Rediger program</button><button class="ppill" id="endNow" hidden>Avslutt og lagre nå</button>
+  <p>Én øvelse om gangen. Juster kg og reps med − og +, og trykk «Sett ferdig». Kg står fra sist, og et sett der du klarer nok reps, går 2,5 kg opp neste økt.</p></div>
   <div class="exnav"><div class="segs" id="segs"></div><span class="exc" id="exc"></span></div>
 </div></div>
 <main><div class="list" id="list"></div><div class="wrap ex-pn-w"><div class="ex-pn"><button id="exPrev" aria-label="Forrige øvelse">‹</button><button id="exNext">Neste ›</button></div></div></main>
-<section class="wrap prog">
-  <h2>Fremgang</h2>
+<details class="wrap mer prog">
+  <summary><h2>Fremgang</h2></summary>
   <div class="prog-h"><select id="progSel" aria-label="Velg øvelse"></select><div class="metric" id="progM" role="group" aria-label="Vis"><button data-m="kg">Tyngste kg</button><button data-m="rm">Est. 1RM</button><button data-m="vol">Volum per uke</button></div></div>
   <p class="hint" id="progTxt"></p>
   <div class="pfig"><svg id="progSvg" aria-label="Kg per økt"></svg></div>
-</section>
-<section class="wrap hist">
-  <div class="hist-h"><h2>Historikk</h2><div><div class="weeks" id="weeks" aria-label="Økter per uke, siste 8 uker"></div><div class="weeks-l">Siste 8 uker</div></div></div>
+</details>
+<details class="wrap mer hist">
+  <summary><h2>Historikk</h2></summary><div class="hist-h"><div><div class="weeks" id="weeks" aria-label="Økter per uke, siste 8 uker"></div><div class="weeks-l">Siste 8 uker</div></div></div>
   <div id="hist"></div>
-</section>
+</details>
 <div class="sheet" id="pe" hidden role="dialog" aria-modal="true" aria-labelledby="peT">
   <div class="wrap">
     <header class="sh-h"><h2 id="peT">Treningsprogram</h2><button class="info" id="peX" aria-label="Lukk uten å lagre">✕</button></header>
@@ -491,7 +514,7 @@ body.t-on:not(.har-sett){padding-bottom:calc(var(--tab) + env(safe-area-inset-bo
   <div class="sh-f"><div class="wrap"><span class="hint" id="peMsg"></span><button class="vbtn ghost" id="peCancel">Avbryt</button><button class="save" id="peSave">Lagre</button></div></div>
 </div>
 <div class="rest" id="rest" hidden role="timer"><span class="rl" id="restL">Pause</span><b id="restT">1:30</b><button id="restAdd">+30 s</button><button id="restStop" aria-label="Avslutt pause">✕</button></div>
-<div class="bar"><div class="wrap"><span class="count" id="count">0 sett fullført</span><button class="save" id="save" disabled>Lagre økt</button></div></div>
+<div class="bar" id="bar"><div class="wrap"><div class="count"><b id="count"></b><span id="volN"></span><button id="miss" hidden></button></div><button class="save" id="save" disabled>Lagre økt</button></div></div>
 <div class="toast" id="toast" role="status"><span id="toast-t"></span><button id="toast-b" hidden>Angre</button></div>
 </div>
 
@@ -688,10 +711,11 @@ function setsTxt(e,nokg){const r=e.r||[],k=setKgs(e);
 function sorted(){return workouts.slice().sort((a,b)=>(b.date+b.at).localeCompare(a.date+a.at))}
 function lastFor(name){for(const w of sorted()){const e=(w.ex||[]).find(x=>x.n===name);if(e&&e.r&&e.r.length)return {w,e}}return null}
 
-const isDone=(x,d,j)=>Number(d.reps[j])>0&&(x.nokg||num(d.kg[j])!=null);
+// Et sett teller når det er krysset av. Justering av kg og reps alene gjør det ikke ferdig.
+const isDone=(x,d,j)=>!!(d.ok&&d.ok[j])&&Number(d.reps[j])>0&&(x.nokg||num(d.kg[j])!=null);
 function setupDraft(){
   const saved=lsGet(DRAFT,null);
-  if(saved&&saved.okt===okt&&saved.date===$("date").value&&saved.d&&PLAN[okt].every(x=>saved.d[x.n]&&Array.isArray(saved.d[x.n].ph))){draft=saved.d;touched=true;cur=firstOpen();return}
+  if(saved&&saved.okt===okt&&saved.date===$("date").value&&saved.d&&PLAN[okt].every(x=>saved.d[x.n]&&Array.isArray(saved.d[x.n].ph))){draft=saved.d;for(const x of PLAN[okt]){const d=draft[x.n];if(!Array.isArray(d.ok))d.ok=d.reps.map(r=>Number(r)>0)}touched=true;cur=firstOpen();return}
   draft={};touched=false;
   for(const x of PLAN[okt]){
     const l=lastFor(x.n),lk=l?setKgs(l.e):[],lr=l?l.e.r:[];const kg=[],reps=[],ph=[],up=[];let prevK=null;
@@ -702,7 +726,7 @@ function setupDraft(){
       kg.push(x.nokg||base==null?"":kgTxt(u?Math.round((base+STEP)*10)/10:base));
       ph.push(u||r==null?x.lo:r);reps.push("");up.push(u);
     }
-    draft[x.n]={kg,reps,ph,up,ed:Array(x.s).fill(false)};
+    draft[x.n]={kg,reps,ph,up,ed:Array(x.s).fill(false),ok:Array(x.s).fill(false)};
   }
 }
 function firstOpen(){const i=PLAN[okt].findIndex(x=>{const d=draft[x.n];return !d||!d.reps.every((_,j)=>isDone(x,d,j))});return i<0?0:i}
@@ -713,12 +737,19 @@ const CHK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 function exNav(){
   const P=PLAN[okt];cur=Math.max(0,Math.min(cur,P.length-1));
   P.forEach((_,i)=>{const el=$("ex-"+i);if(el)el.hidden=i!==cur});
-  $("segs").innerHTML=P.map((x,i)=>`<button class="${i===cur?"on":exDone(x)?"dn":""}" data-x="${i}" aria-label="${esc(x.n)}${exDone(x)?", ferdig":""}"${i===cur?' aria-current="step"':""}></button>`).join("");
+  $("segs").innerHTML=P.map((x,i)=>`<button class="${i===cur?"on":""}" style="--f:${Math.round(draft[x.n].reps.filter((_,j)=>isDone(x,draft[x.n],j)).length/x.s*100)}%" data-x="${i}" aria-label="${esc(x.n)}${exDone(x)?", ferdig":""}"${i===cur?' aria-current="step"':""}></button>`).join("");
   $("exc").textContent=`Øvelse ${cur+1} av ${P.length}`;
   $("exPrev").disabled=cur===0;
   const last=cur===P.length-1;$("exNext").textContent=last?"Siste øvelse":"Neste: "+P[cur+1].n;$("exNext").hidden=last;
   $("exNext").classList.toggle("go",exDone(P[cur]));
 }
+// Første øvelse etter i som ikke er ferdig, ellers den neste i rekka.
+function nextOpen(i){const P=PLAN[okt];const k=P.findIndex((x,n)=>n>i&&!exDone(x));return k<0?P.length-1:k}
+function goEx(i){confirmTyped(cur);cur=i;updCount();exNav();const el=$("ex-"+cur);if(el){el.classList.remove("inn");void el.offsetWidth;el.classList.add("inn")}scrollTo(0,0)}
+// Reps som er skrevet inn, men ikke krysset av, skal ikke bli borte når du går videre eller lagrer.
+function confirmTyped(i){const x=PLAN[okt][i],d=x&&draft[x.n];if(!d)return;let ch=false;
+  d.reps.forEach((r,j)=>{if(!d.ok[j]&&Number(r)>0&&(x.nokg||num(d.kg[j])!=null)){d.ok[j]=true;ch=true;const el=$("st-"+i+"-"+j);if(el)el.classList.add("ok")}});if(ch)saveDraft()}
+const left=()=>PLAN[okt].reduce((a,x)=>a+draft[x.n].reps.filter((_,j)=>!isDone(x,draft[x.n],j)).length,0);
 function saveDraft(){lsSet(DRAFT,{okt,date:$("date").value,d:draft})}
 
 function render(){
@@ -749,8 +780,11 @@ function renderTabs(){const n=ORDER.length,sh=n>3;$("tabs").style.setProperty("-
   $("tabs").innerHTML=ORDER.map(o=>`<button class="tab" data-o="${o}" style="--p:var(--${o})" aria-pressed="${o===okt}"${sh?` aria-label="Økt ${o}"`:""}>${sh?"":'<span class="plate"></span>'}<span>${sh?o:"Økt "+o}</span></button>`).join("")}
 function updCount(){
   let n=0;for(const x of PLAN[okt]){const d=draft[x.n];if(d)d.reps.forEach((_,j)=>{if(isDone(x,d,j))n++})}
-  $("count").textContent=n===1?"1 sett fullført":n+" sett fullført";
-  $("save").disabled=n===0;document.body.classList.toggle("har-sett",n>0);
+  const P=PLAN[okt],lx=P[P.length-1],ld=draft[lx.n],sist=!!ld&&isDone(lx,ld,lx.s-1),m=sist?left():0,klar=sist&&(!m||cur===P.length-1);
+  const vol=Math.round(P.reduce((a,x)=>{const d=draft[x.n];return a+(x.nokg||!d?0:d.reps.reduce((b,r,j)=>b+(isDone(x,d,j)?num(d.kg[j])*Number(r):0),0))},0));
+  $("count").textContent=m?"Siste øvelse er gjort":`Alle ${n} sett er gjort`;$("volN").textContent=vol?vol.toLocaleString("nb-NO")+" kg løftet":"";
+  $("miss").hidden=!m;$("miss").textContent=m===1?"1 sett mangler. Vis det":m+" sett mangler. Vis dem";
+  $("save").disabled=n===0;$("endNow").hidden=!n||klar;document.body.classList.toggle("klar",klar)
 }
 function nextOkt(){const s=sorted();if(!s.length)return ORDER[0];const i=ORDER.indexOf(s[0].okt);return ORDER[(i+1)%ORDER.length]}
 
@@ -817,27 +851,33 @@ $("list").addEventListener("click",e=>{
     let v=Math.max(0,Math.round((base+Number(sb.dataset.s)*st)*10)/10);
     inp.value=isKg?kgTxt(v):String(Math.round(v));inp.dispatchEvent(new Event("input",{bubbles:true}));return}
   if(fb){const [i,j]=fb.dataset.fin.split("-");const x=PLAN[okt][+i],d=draft[x.n],r=$("r-"+i+"-"+j);
-    if(isDone(x,d,+j)){r.value="";r.dispatchEvent(new Event("input",{bubbles:true}));return}
+    if(isDone(x,d,+j)){d.ok[+j]=false;r.dispatchEvent(new Event("input",{bubbles:true}));return}
     if(!x.nokg&&num(d.kg[+j])==null){toast("Fyll inn kg først");$("kg-"+i+"-"+j).focus();return}
-    if(!r.value)r.value=String(d.ph[+j]??x.lo);r.dispatchEvent(new Event("input",{bubbles:true}))}
+    if(!(Number(r.value)>0))r.value=String(d.ph[+j]||x.lo);
+    r.dataset.fin="1";r.dispatchEvent(new Event("input",{bubbles:true}));delete r.dataset.fin;
+    // Siste sett i øvelsen: gå videre av seg selv, så du slipper å lete etter neste.
+    if(exDone(x)&&+i<PLAN[okt].length-1){const o=okt;setTimeout(()=>{if(okt===o&&cur===+i&&exDone(x))goEx(nextOpen(+i))},750)}}
 });
-$("segs").addEventListener("click",e=>{const b=e.target.closest("[data-x]");if(!b)return;cur=+b.dataset.x;exNav()});
-$("exPrev").addEventListener("click",()=>{cur--;exNav()});
-$("exNext").addEventListener("click",()=>{if(cur>=PLAN[okt].length-1){$("save").focus();return}cur++;exNav()});
+$("segs").addEventListener("click",e=>{const b=e.target.closest("[data-x]");if(b)goEx(+b.dataset.x)});
+$("exPrev").addEventListener("click",()=>goEx(cur-1));
+$("miss").addEventListener("click",()=>goEx(firstOpen()));
+$("endNow").addEventListener("click",()=>$("save").click());
+$("exNext").addEventListener("click",()=>{if(cur<PLAN[okt].length-1)goEx(cur+1)});
 $("date").addEventListener("change",()=>saveDraft());
 $("infoBtn").addEventListener("click",()=>{const r=$("rule");r.hidden=!r.hidden;$("infoBtn").setAttribute("aria-expanded",String(!r.hidden))});
 $("list").addEventListener("input",e=>{
   const t=e.target;if(t.dataset.i==null)return;touched=true;const x=PLAN[okt][+t.dataset.i],d=draft[x.n];
-  const j=+t.dataset.j;const was=isDone(x,d,j);
+  const j=+t.dataset.j;const was=isDone(x,d,j);if(t.dataset.fin)d.ok[j]=true;
   if(t.dataset.f==="r")d.reps[j]=t.value.replace(/[^\d]/g,"");
   else{const v=t.value.replace(/[^\d.,]/g,"");d.kg[j]=v;d.ed[j]=true;
     for(let k=j+1;k<d.kg.length;k++){if(d.ed[k]||isDone(x,d,k))continue;d.kg[k]=v;const el=$("kg-"+t.dataset.i+"-"+k);if(el)el.value=v}}
   d.reps.forEach((_,k)=>{const el=$("st-"+t.dataset.i+"-"+k);if(el){const was2=el.classList.contains("ok"),now2=isDone(x,d,k);el.classList.toggle("ok",now2);if(now2&&!was2){el.classList.remove("just");void el.offsetWidth;el.classList.add("just")}}});
   const bk=bestKg(x.n);d.reps.forEach((_,k)=>{const rk=$("rk-"+t.dataset.i+"-"+k);if(rk)rk.hidden=!isRek(x,d,k,bk)});
   updCount();saveDraft();exNav();
-  if(!was&&isDone(x,d,j))startRest();
+  if(!was&&isDone(x,d,j)){const slutt=+t.dataset.i===PLAN[okt].length-1&&j===x.s-1;if(slutt||!left())stopRest();else startRest()}
 });
 $("save").addEventListener("click",async()=>{
+  PLAN[okt].forEach((_,i)=>confirmTyped(i));
   const ex=[];
   for(const x of PLAN[okt]){const d=draft[x.n],r=[],kgs=[];
     d.reps.forEach((v,j)=>{const n=Number(v);if(isDone(x,d,j)){r.push(n);kgs.push(x.nokg?null:num(d.kg[j]))}});
